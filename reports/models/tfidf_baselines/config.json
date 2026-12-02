@@ -1,0 +1,23 @@
+{
+  "dataset": "data/processed/apig_v1.parquet",
+  "models": [
+    "M1",
+    "M2"
+  ],
+  "folds": [
+    "split_random",
+    "loso_S1",
+    "loso_S2",
+    "loso_S3",
+    "wsloso_S1",
+    "wsloso_S2",
+    "wsloso_S3",
+    "lodo_deepset",
+    "lodo_gandalf",
+    "lodo_jailbreak",
+    "lodo_tensortrust"
+  ],
+  "target_fpr": 0.01,
+  "seed": 42,
+  "threshold_rule": "strictly_greater_than_(allowed+1)th_highest_calibration_negative"
+}
