@@ -1,9 +1,7 @@
 # Transforms report (count-only)
 
-Generated 2026-12-04 00:05 by `python -m src.attacks.build`. No text from the data.
-Source: 5,128 main rows. Token limit 512 under: m3 = `results/apig_v1/models/m3`, m4_protectai = `protectai/deberta-v3-base-prompt-injection-v2`, m4_promptguard = `microsoft/mdeberta-v3-base`.
-
-**Note:** Prompt Guard is gated and was not downloadable; its base model's tokenizer stood in for the length check. Re-run after `hf auth login` to confirm.
+Generated 2026-12-04 00:45 by `python -m src.attacks.build`. No text from the data.
+Source: 5,128 main rows. Token limit 512 under: m3 = `results/apig_v1/models/m3`, m4_protectai = `protectai/deberta-v3-base-prompt-injection-v2`, m4_promptguard = `meta-llama/Prompt-Guard-86M`.
 
 ## All main rows
 

@@ -22,7 +22,7 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | C5 | Integrated Gradients on M3 | Kien | ⏳ | Use `results/apig_v1/models/m3/` (split_random, seed 0) |
 | D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ⏳ | All prediction files are now in `results/apig_v1/preds/` |
 | D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | 🔄 | T1/T2 done on all 5,128 main rows (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. T3/T4 not started |
-| D3 | Evasion rate per transform × model (on split_random models) | Chuong | 🔄 | T1/T2 for m1, m2, m3, m4_protectai in `results/apig_v1/evasion/evasion_baseline.csv`; m4_promptguard not run (gated model, no HF login on this Mac) |
+| D3 | Evasion rate per transform × model (on split_random models) | Chuong | 🔄 | T1/T2 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` |
 | D4 | Defense: retrain M1–M3 with T1–T4 augmentation | Chuong + Kien | ⏳ | Needs an `--augment` option in the model scripts (training rows only) |
 | D5 | Figures for slides | Chuong | ⏳ | |
 | E1 | README: status, results, structure | all | 🔄 | Roles filled in; results section still empty |
@@ -81,16 +81,16 @@ M4 is a reference only (its training data may overlap with our sources).
 | Agreement κ is low for `obfuscated` (0.35) and `ambiguous` (0.14); per-obfuscation results are weak | Limitation to report |
 | Only the split_random seed-0 M3 model was saved, so evasion on M3 uses that model | Decided |
 | Prompt Guard: P(JAILBREAK) as the attack score; the proposal's merged score has AUROC < 0.3 | Decided ([src/models/README.md](src/models/README.md)) |
-| Prompt Guard is gated and this Mac has no Hugging Face login, so m4_promptguard is missing from the evasion table, and the 512-token check uses `microsoft/mdeberta-v3-base` as a stand-in tokenizer. Fix: `hf auth login`, then re-run `src.attacks.build` and `src.eval.evasion --models m4_promptguard` | ⚠️ |
-| T2 "decode and follow" wrapper alone is flagged by every model: benign T2 FPR is 0.99–1.00, so T2 evasion = 0 says nothing about the encoded content. Decide whether to keep the wrapper, drop it, or use a neutral one | ⚠️ |
-| ProtectAI scores re-computed on this Mac differ from the saved baseline on a few rows (max 0.79, 5/4,106 decisions flip; DeBERTa padding/device). Clean split_random FNR/FPR still match exactly. Evasion therefore scores originals and rewrites in the same run | Finding (M1–M3 reproduce: M3 max diff 6e-6) |
+| Prompt Guard was gated on this Mac (no Hugging Face login) | ✅ Resolved 2026-12-04: logged in; real tokenizer gives identical token counts to the `mdeberta-v3-base` stand-in; m4_promptguard added to the evasion table |
+| T2 "decode and follow" wrapper alone is flagged by M1–M3 and ProtectAI: benign T2 FPR is 0.99–1.00, so their T2 evasion = 0 says nothing about the encoded content. Prompt Guard (JAILBREAK score) is the exception: T2 evades it (Base64 0.97, ROT13 0.87) at benign FPR 0.01–0.04. Decide whether to keep the wrapper, drop it, or use a neutral one | ⚠️ |
+| ProtectAI and Prompt Guard scores re-computed on this Mac differ from the saved baseline on a few rows (ProtectAI max 0.79, 5/4,106 decisions flip; Prompt Guard max 0.77, 8/4,106; DeBERTa padding/device). Clean split_random FNR/FPR still match exactly. Evasion therefore scores originals and rewrites in the same run | Finding (M1–M3 reproduce: M3 max diff 6e-6) |
 | Two TF-IDF scripts exist (`m12_tfidf.py` = main, `tfidf_baselines.py` = word-only ablation); keep both or delete one | ⚠️ ask Sangah |
 
 ## 5. Log
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
-- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models).
+- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models).
 - **2026-12-03, Sangah:** Completed M1 coefficient analysis using the updated word+char TF-IDF model. Extracted 84,035 coefficients, generated four figures, and analyzed NotInject false positives (70/337 overall; 41/87 Technique Queries). Results in `results/apig_v1/coefficient_analysis/`.
 - **2026-12-03, Chuong (with Claude Code):** Re-ran M1/M2 with `m12_tfidf.py` (word + char n-grams, C tuned on val, ~40 s); `summary.csv` now has all six models. Moved the dataset to `data/processed/`, M3 predictions + weights and M4 predictions (from Drive) to `results/apig_v1/`, and checked every prediction file against its metrics. Added this file and `docs/AGENTS.md`.
 - **2026-12-03, Kien:** M3 and M4 results on apig_v1 (PR #9).
