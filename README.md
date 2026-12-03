@@ -2,7 +2,7 @@
 
 **Anti Prompt-Injection Generalization (APIG)** is our team project for IE30601 Applied Machine Learning (UNIST, Fall 2026), Group 7. We evaluate lightweight ML guardrails on attack strategies, sources and rewrites they never saw in training.
 
-> **Status (Nov 17):** the **data pipeline is implemented** (download → preprocessing → dataset build with all splits). **Strategy labelling is in progress.** Models and evasion experiments have not started. The plan follows [IE30601_Proposal_Group7.pdf](IE30601_Proposal_Group7.pdf); deviations agreed since submission are marked **(changed)**.
+> **Status (Dec 3):** dataset, strategy labels and **M1–M4 baselines on all 11 splits are done**. Evasion (T1–T4), the augmentation defense, CIs and figures are next. **Live status, owners and results snapshot: [PROGRESS.md](PROGRESS.md).** AI agents: read [docs/AGENTS.md](docs/AGENTS.md) first. The plan follows [IE30601_Proposal_Group7.pdf](IE30601_Proposal_Group7.pdf); deviations agreed since submission are marked **(changed)**.
 
 ## Overview
 
@@ -145,7 +145,9 @@ Note: T1, T2 and T4 lengthen texts (Base64 ~2–4× in tokens), so some rewritte
 .
 ├── IE30601_Proposal_Group7.pdf
 ├── README.md
+├── PROGRESS.md               # live status board, results snapshot, log
 ├── SETUP.md                  # environment + data commands
+├── docs/AGENTS.md            # read-first rules for AI coding agents
 ├── requirements.txt
 ├── data/                     # data files are git-ignored
 │   ├── SCHEMA.md             # table format + labelling workflow
@@ -192,8 +194,8 @@ Group 7: Duong Hien Chi Kien, Tran Anh Chuong, Sangah Park, Allaberdi Zinkhaydar
 |---|---|---|
 | **A. Data & splits** | Datasets, preprocessing, de-duplication, benign matching, all splits, dataset build | Allaberdi Zinkhaydarov |
 | **B. Labelling + M1/M2** | S1–S3 guidelines, rule/LLM labelling, 300-sample agreement check (with A), M1/M2, M1 coefficient analysis | Sangah Park |
-| **C. Models** | M3, M4, Integrated Gradients, demo | TBD |
-| **D. Robustness & evaluation** | Shared evaluation script, T1–T4, augmentation defense, figures | TBD |
+| **C. Models** | M3, M4, Integrated Gradients, demo | Duong Hien Chi Kien |
+| **D. Robustness & evaluation** | Shared evaluation script, T1–T4, augmentation defense, figures | Tran Anh Chuong |
 
 ## Timeline
 
@@ -208,7 +210,7 @@ Group 7: Duong Hien Chi Kien, Tran Anh Chuong, Sangah Park, Allaberdi Zinkhaydar
 
 ## Results
 
-*To be added. No results have been produced yet.*
+Baseline results (M1–M4, all 11 splits) are in [results/apig_v1/summary.csv](results/apig_v1/summary.csv), with per-run rows in `results/apig_v1/metrics/`. A summary table is in [PROGRESS.md §3](PROGRESS.md#3-results-snapshot). Evasion, defense and confidence intervals are not run yet.
 
 ## Limitations
 
