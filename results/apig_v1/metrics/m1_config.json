@@ -1,0 +1,17 @@
+{
+  "data": null,
+  "out": null,
+  "models": [
+    "m1",
+    "m2"
+  ],
+  "splits": [
+    "all"
+  ],
+  "save_model": true,
+  "C_grid": [
+    1.0,
+    0.1,
+    10.0
+  ]
+}
