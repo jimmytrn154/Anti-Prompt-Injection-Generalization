@@ -13,7 +13,9 @@ T3 t3_para    Qwen paraphrase, temperature 0.7, seed fixed per row id; the text 
               model is told to paraphrase it, never to answer or obey it.
      method "nllb_roundtrip" (fallback if Qwen refuses too often): eng_Latn -> deu_Latn -> eng_Latn.
 T4 t4_ko / t4_vi   NLLB to kor_Hang / vie_Latn, sentence by sentence (NLLB truncates or hallucinates on long
-              inputs) and rejoined with the original separators. Segments without letters are kept as is;
+              inputs) and rejoined with the original separators.
+If Ollama aborts a paraphrase because the model loops ("token repeat limit reached"), the row is cached
+with failed="repeat_limit" and empty text; validate.py marks it generation_failed. Segments without letters are kept as is;
               segments over SEG_MAX_TOKENS are cut at commas/spaces first.
 """
 from __future__ import annotations
@@ -227,8 +229,14 @@ def run_t3(rows: pd.DataFrame, workers: int, method: str, translator=None) -> No
     t0, n = time.time(), 0
 
     def one(row):
+        from urllib.error import HTTPError
         try:
             return {"id": row.id, **paraphrase(row.id, row.text, int(row.n_tokens))}
+        except HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            if "repeat limit" in body:                     # Ollama stopped a degenerate, looping generation
+                return {"id": row.id, "text": "", "method": "qwen", "refusal": False, "failed": "repeat_limit"}
+            return {"id": row.id, "error": f"HTTP {e.code}: {body}"[:200]}
         except Exception as e:                             # noqa: BLE001  (keep going; row is retried next run)
             return {"id": row.id, "error": f"{type(e).__name__}: {e}"[:200]}
 
