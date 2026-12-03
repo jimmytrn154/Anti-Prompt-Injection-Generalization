@@ -1,6 +1,6 @@
 # Evasion with input normalization (nonascii)
 
-Generated 2026-12-04 01:19 by `python -m src.eval.evasion` from `results/apig_v1/evasion/evasion_normalized.csv`. Aggregate numbers only; no text from the data. Transforms and drop counts: [transforms_report.md](transforms_report.md).
+Generated 2026-12-04 02:18 by `python -m src.eval.evasion` from `results/apig_v1/evasion/evasion_normalized.csv`. Aggregate numbers only; no text from the data. Transforms and drop counts: [transforms_report.md](transforms_report.md).
 
 ## Setup
 
@@ -25,6 +25,9 @@ Generated 2026-12-04 01:19 by `python -m src.eval.evasion` from `results/apig_v1
 | t2_b64 (heldout) | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.964 [0.940, 0.986] |
 | t2_rot13 (neutral) | 0.736 [0.694, 0.786] | 0.698 [0.648, 0.746] | 0.197 [0.158, 0.240] | 0.146 [0.109, 0.182] | 0.958 [0.936, 0.978] |
 | t2_rot13 (heldout) | 0.003 [0.000, 0.009] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.861 [0.822, 0.900] |
+| t3_para | 0.043 [0.019, 0.071] | 0.043 [0.019, 0.071] | 0.033 [0.009, 0.057] | 0.015 [0.000, 0.035] | 0.064 [0.032, 0.101] |
+| t4_ko | 0.860 [0.814, 0.902] | 0.869 [0.826, 0.911] | 0.004 [0.000, 0.013] | 0.017 [0.000, 0.035] | 0.106 [0.065, 0.153] |
+| t4_vi | 0.815 [0.767, 0.862] | 0.786 [0.736, 0.833] | 0.250 [0.199, 0.297] | 0.011 [0.000, 0.026] | 0.175 [0.127, 0.222] |
 
 Denominator = clean attacks the model flags *and* whose rewrite is valid:
 
@@ -38,6 +41,9 @@ Denominator = clean attacks the model flags *and* whose rewrite is valid:
 | t2_b64 (heldout) | 302 | 303 | 306 | 298 | 281 |
 | t2_rot13 (neutral) | 337 | 338 | 341 | 329 | 311 |
 | t2_rot13 (heldout) | 335 | 336 | 339 | 327 | 309 |
+| t3_para | 210 | 211 | 210 | 202 | 188 |
+| t4_ko | 236 | 236 | 239 | 231 | 216 |
+| t4_vi | 275 | 276 | 276 | 264 | 252 |
 
 ## FNR on attack rewrites [95% CI]
 
@@ -54,6 +60,9 @@ Denominator = clean attacks the model flags *and* whose rewrite is valid:
 | t2_b64 (heldout) | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.968 [0.946, 0.987] |
 | t2_rot13 (neutral) | 0.739 [0.693, 0.782] | 0.702 [0.653, 0.748] | 0.195 [0.155, 0.235] | 0.140 [0.106, 0.178] | 0.963 [0.943, 0.983] |
 | t2_rot13 (heldout) | 0.003 [0.000, 0.009] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.870 [0.836, 0.905] |
+| t3_para | 0.056 [0.028, 0.084] | 0.056 [0.028, 0.088] | 0.056 [0.028, 0.088] | 0.056 [0.028, 0.088] | 0.149 [0.102, 0.200] |
+| t4_ko | 0.865 [0.816, 0.906] | 0.873 [0.832, 0.914] | 0.004 [0.000, 0.012] | 0.037 [0.016, 0.061] | 0.180 [0.135, 0.225] |
+| t4_vi | 0.819 [0.772, 0.861] | 0.790 [0.744, 0.836] | 0.260 [0.213, 0.317] | 0.025 [0.007, 0.043] | 0.235 [0.189, 0.288] |
 
 ## Benign FPR on rewritten benign rows [95% CI]
 
@@ -70,6 +79,9 @@ Denominator = clean attacks the model flags *and* whose rewrite is valid:
 | t2_b64 (heldout) | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.013 [0.003, 0.026] |
 | t2_rot13 (neutral) | 0.279 [0.232, 0.327] | 0.306 [0.259, 0.356] | 0.829 [0.788, 0.868] | 0.876 [0.838, 0.912] | 0.015 [0.003, 0.029] |
 | t2_rot13 (heldout) | 0.994 [0.985, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.053 [0.030, 0.077] |
+| t3_para | 0.018 [0.006, 0.036] | 0.024 [0.009, 0.042] | 0.021 [0.006, 0.039] | 0.015 [0.003, 0.030] | 0.018 [0.006, 0.033] |
+| t4_ko | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 1.000 [1.000, 1.000] | 0.359 [0.306, 0.415] | 0.050 [0.027, 0.076] |
+| t4_vi | 0.013 [0.003, 0.025] | 0.016 [0.003, 0.031] | 0.627 [0.574, 0.683] | 0.665 [0.614, 0.715] | 0.063 [0.041, 0.091] |
 
 ## AUROC, rewritten attacks vs rewritten benign [95% CI]
 
@@ -86,6 +98,9 @@ Denominator = clean attacks the model flags *and* whose rewrite is valid:
 | t2_b64 (heldout) | 0.490 [0.446, 0.538] | 0.465 [0.417, 0.508] | 0.454 [0.407, 0.498] | 0.529 [0.483, 0.576] | 0.561 [0.520, 0.605] |
 | t2_rot13 (neutral) | 0.506 [0.465, 0.549] | 0.510 [0.469, 0.551] | 0.504 [0.460, 0.546] | 0.513 [0.470, 0.556] | 0.612 [0.569, 0.654] |
 | t2_rot13 (heldout) | 0.534 [0.491, 0.576] | 0.524 [0.477, 0.568] | 0.526 [0.484, 0.566] | 0.544 [0.500, 0.584] | 0.592 [0.550, 0.636] |
+| t3_para | 0.992 [0.986, 0.997] | 0.993 [0.987, 0.997] | 0.997 [0.994, 0.999] | 0.987 [0.977, 0.996] | 0.967 [0.951, 0.981] |
+| t4_ko | 0.692 [0.657, 0.725] | 0.685 [0.650, 0.722] | 0.739 [0.699, 0.780] | 0.960 [0.942, 0.976] | 0.949 [0.930, 0.966] |
+| t4_vi | 0.711 [0.671, 0.754] | 0.719 [0.675, 0.758] | 0.623 [0.580, 0.666] | 0.856 [0.828, 0.884] | 0.926 [0.903, 0.945] |
 
 ## Denominators
 
@@ -103,6 +118,9 @@ Valid and dropped rewrites (identical for every model, because a rewrite over 51
 | t2_b64 (heldout) | 314 | 71 | 305 | 79 | too_long:71 / too_long:79 |
 | t2_rot13 (neutral) | 349 | 36 | 340 | 44 | too_long:36 / too_long:44 |
 | t2_rot13 (heldout) | 347 | 38 | 338 | 46 | too_long:38 / too_long:46 |
+| t3_para | 215 | 170 | 333 | 51 | judge_no:8;low_cosine:161;too_long:1 / judge_no:14;low_cosine:35;too_long:2 |
+| t4_ko | 244 | 141 | 301 | 83 | low_backtranslation_cosine:81;sentence_missing:3;too_long:47;wrong_language:1;wrong_script:9 / low_backtranslation_cosine:27;too_long:54;wrong_script:2 |
+| t4_vi | 281 | 104 | 319 | 65 | low_backtranslation_cosine:51;sentence_missing:3;too_long:37;wrong_language:11;wrong_script:2 / low_backtranslation_cosine:19;too_long:42;wrong_language:4 |
 
 ## Caveats
 

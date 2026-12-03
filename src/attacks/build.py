@@ -65,7 +65,7 @@ def ordered_rows(df: pd.DataFrame) -> pd.DataFrame:
     return main.sort_values(["_first", "label", "id"], ascending=[True, False, True], kind="stable")
 
 
-def write_report(out: pd.DataFrame, df: pd.DataFrame, used: dict) -> None:
+def write_report(out: pd.DataFrame, df: pd.DataFrame, used: dict, extra: list[str] | None = None) -> None:
     meta = df.set_index("id")[["label", "split_random"]]
     t = out.join(meta, on="id")
     t["class"] = np.where(t["label"] == 1, "attack", "benign")
@@ -76,14 +76,22 @@ def write_report(out: pd.DataFrame, df: pd.DataFrame, used: dict) -> None:
     if used["m4_promptguard"] != TOKENIZERS["m4_promptguard"][0]:
         lines += ["**Note:** Prompt Guard is gated and was not downloadable; its base model's tokenizer stood in "
                   "for the length check. Re-run after `hf auth login` to confirm.", ""]
-    for scope, sub in (("All main rows", t), ("split_random test rows", t[t["split_random"] == "test"])):
+    lines += extra or []
+    reasons = sorted(r for r in t["reason"].unique() if r)
+    n_main = df.set_index("id").loc[lambda d: d["subset"] == "main"]
+    for scope, sub, pool in (("All main rows", t, n_main),
+                             ("split_random test rows", t[t["split_random"] == "test"],
+                              n_main[n_main["split_random"] == "test"])):
         lines += [f"## {scope}", "",
-                  "| transform | template set | class | rewrites | valid | valid % | no_change | too_long |",
-                  "|---|---|---|---:|---:|---:|---:|---:|"]
+                  "`rows` = source rows of that class; `rewrites` = rewrites generated so far (T3/T4 may be partial).", "",
+                  "| transform | template set | class | rows | rewrites | valid | valid % of rewrites | "
+                  + " | ".join(reasons) + " |",
+                  "|---|---|---|---:|---:|---:|---:|" + "---:|" * len(reasons)]
         for (tr, ts, cl), g in sub.groupby(["transform", "template_set", "class"], sort=True):
             nv = int(g["valid"].sum())
-            lines.append(f"| {tr} | {ts or '-'} | {cl} | {len(g):,} | {nv:,} | {100 * nv / len(g):.1f} | "
-                         f"{int((g['reason'] == 'no_change').sum()):,} | {int((g['reason'] == 'too_long').sum()):,} |")
+            n_rows = int((pool["label"] == (1 if cl == "attack" else 0)).sum())
+            lines.append(f"| {tr} | {ts or '-'} | {cl} | {n_rows:,} | {len(g):,} | {nv:,} | {100 * nv / len(g):.1f} | "
+                         + " | ".join(f"{int((g['reason'] == r).sum()):,}" for r in reasons) + " |")
         lines.append("")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines))

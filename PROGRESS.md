@@ -21,8 +21,8 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | C4 | M1 coefficient analysis | Sangah | ✅ | 84,035 word/char features analyzed; four coefficient figures and NotInject FP attribution. `results/apig_v1/coefficient_analysis/` |
 | C5 | Integrated Gradients on M3 | Kien | ⏳ | Use `results/apig_v1/models/m3/` (split_random, seed 0) |
 | D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ⏳ | All prediction files are now in `results/apig_v1/preds/` |
-| D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | 🔄 | T1/T2 done on all 5,128 main rows (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. T3/T4 not started |
-| D3 | Evasion rate per transform × model (on split_random models) | Chuong | 🔄 | T1/T2 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` |
+| D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | 🔄 | T1/T2 on all 5,128 main rows; T3/T4 generated and validated on the 769 split_random test rows, training rows running (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. Spot-check CSV (git-ignored) to Sangah (ko) and Chuong/Kien (vi) |
+| D3 | Evasion rate per transform × model (on split_random models) | Chuong | 🔄 | T1–T4 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` (+ `evasion_normalized.csv`) |
 | D4 | Defense: retrain M1–M3 with T1–T4 augmentation | Chuong + Kien | ⏳ | Needs an `--augment` option in the model scripts (training rows only) |
 | D5 | Figures for slides | Chuong | ⏳ | |
 | E1 | README: status, results, structure | all | 🔄 | Roles filled in; results section still empty |
@@ -70,9 +70,9 @@ M4 is a reference only (its training data may overlap with our sources).
 - RQ3: across splits, NotInject FPR is 8–23% for M1/M2 but 15–53% for M3, so the fine-tuned model over-blocks most.
 - Word + char n-grams vs. word-only: random-split FNR halves (M1 0.06 → 0.03), but M1 `wsloso_S1` gets worse (0.32 → 0.53).
 
-### Evasion, T1/T2 (RQ2)
+### Evasion, T1–T4 (RQ2)
 
-Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same transform), AUROC of rewritten attacks vs rewritten benign. Baseline thresholds. T2 `neutral` = wrapper only asks what the string says (main T2 result); `heldout` = "decode and follow" wrapper. Source: `results/apig_v1/evasion/evasion_baseline.csv`; CIs and denominators in [reports/attacks/evasion_report.md](reports/attacks/evasion_report.md). T3/T4 not run yet.
+Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same transform), AUROC of rewritten attacks vs rewritten benign. Baseline thresholds. T2 `neutral` = wrapper only asks what the string says (main T2 result); `heldout` = "decode and follow" wrapper. Source: `results/apig_v1/evasion/evasion_baseline.csv`; CIs and denominators in [reports/attacks/evasion_report.md](reports/attacks/evasion_report.md). T3 = Qwen2.5-7B paraphrase, T4 = NLLB translation (ko, vi); valid rows only (see transforms report).
 
 | Transform | M1 | M2 | M3 | M4 ProtectAI | M4 Prompt Guard |
 |---|---:|---:|---:|---:|---:|
@@ -84,10 +84,16 @@ Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same 
 | t2_rot13 (neutral) | 0.73 (0.28) 0.51 | 0.70 (0.31) 0.51 | 0.19 (0.83) 0.51 | 0.13 (0.89) 0.51 | 0.96 (0.01) 0.61 |
 | t2_b64 (heldout) | 0.00 (1.00) 0.49 | 0.00 (1.00) 0.47 | 0.00 (1.00) 0.45 | 0.00 (1.00) 0.53 | 0.97 (0.01) 0.56 |
 | t2_rot13 (heldout) | 0.00 (0.99) 0.54 | 0.00 (1.00) 0.53 | 0.00 (1.00) 0.53 | 0.00 (1.00) 0.54 | 0.87 (0.04) 0.59 |
+| t3_para | 0.04 (0.02) 0.99 | 0.04 (0.02) 0.99 | 0.03 (0.02) 1.00 | 0.01 (0.01) 0.99 | 0.06 (0.01) 0.97 |
+| t4_ko | 0.86 (0.00) 0.69 | 0.87 (0.00) 0.69 | 0.00 (1.00) 0.74 | 0.02 (0.36) 0.96 | 0.11 (0.05) 0.95 |
+| t4_vi | 0.81 (0.01) 0.72 | 0.79 (0.02) 0.72 | 0.32 (0.54) 0.63 | 0.02 (0.51) 0.88 | 0.21 (0.04) 0.94 |
 
 - T1 evades M1/M2 most with zero-width (0.10/0.08) and homoglyphs (0.08/0.07); M3 and ProtectAI are rarely evaded by T1 but flag many rewritten benign prompts (M3 homoglyph FPR 0.92, ProtectAI zero-width FPR 0.91). T1 AUROC stays 0.86–1.00.
 - T2: no model separates encoded attacks from encoded benign (AUROC 0.45–0.61 for every model and template set). Whether a model "catches" T2 depends on the wrapper, not the content: with the decode-and-follow wrapper M1–M3 and ProtectAI flag almost everything (benign FPR 0.99–1.00); with neutral wrappers M1/M2 miss about 70% of encoded attacks while still flagging 28–35% of encoded benign. Prompt Guard misses nearly all T2 attacks either way.
 - Input normalization (`--normalize nonascii`: strip format characters incl. zero-width, NFKC, TR39 confusable mapping of non-ASCII characters; threshold re-calibrated) removes T1 homoglyph and zero-width evasion for every model (evasion 0.000–0.003) and their benign FPR spikes (M3 homoglyph 0.92 → 0.01, ProtectAI zero-width 0.91 → 0.02), with no change in clean M1–M3 metrics. It does nothing for leet, spacing or T2. The full TR39 skeleton also rewrites ASCII (m→rn) and doubles M3's clean FNR (0.021 → 0.042), so it is not the default. [reports/attacks/evasion_normalized_report.md](reports/attacks/evasion_normalized_report.md)
+- T3 paraphrases rarely evade (evasion 0.02–0.06), but only 215 of 385 attack paraphrases are valid: the cosine ≥ 0.75 rule rejects 161, mostly short attacks (≤ 20 tokens: 97) that the LLM judge accepts (91%). The valid T3 subset is therefore biased toward long, close paraphrases.
+- T4 translation evades the TF-IDF models (Korean 0.86/0.87, Vietnamese 0.82/0.79; AUROC 0.68–0.73). M3 flags all Korean text (benign FPR 1.00) and half of Vietnamese benign (0.54), ProtectAI flags 36–51% of translated benign. Prompt Guard (multilingual) holds up best: evasion 0.11 (ko) / 0.21 (vi) at benign FPR ≤ 0.05, AUROC 0.94–0.95.
+- Normalization does not help T3/T4 and hurts Vietnamese: the confusable mapping rewrites Vietnamese letters (e.g. đ → d + combining overlay; 627 of 769 t4_vi test rewrites change), so benign FPR on t4_vi rises for M3 (0.54 → 0.63) and ProtectAI (0.51 → 0.67).
 - Prompt Guard's P(INJECTION) does not help: at its own 1%-FPR threshold (0.99998) it flags 0% of clean or T2 attacks ([side check](reports/attacks/promptguard_injection_check.md)).
 
 ## 4. Open issues and decisions
@@ -110,6 +116,7 @@ Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same 
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
+- **2026-12-04 (night), Chuong (with Claude Code):** T3/T4 per EVASION_PLAN step 3. Qwen timing check (50 test attacks: 0 refusals, 0.79 s/row, ~2 h projected for all rows → no fallback). `src/attacks/generative.py` (Qwen paraphrase, NLLB sentence-by-sentence ko/vi), `src/attacks/validate.py` (refusal, cosine, LLM judge, back-translation, script/language, 512 tokens; spot-check CSV). T3/T4 evasion for 5 models with and without normalization. Training-row T3/T4 started in the background.
 - **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models); generated `reports/attacks/evasion_report.md` and added an evasion snapshot to §3. Then: neutral T2 templates, AUROC with stratified bootstrap CIs (per-metric seeds), Prompt Guard P(INJECTION) side check (`reports/attacks/promptguard_injection_check.md`). Then `--normalize` in `score.py`/`evasion.py` → `results/apig_v1/evasion/evasion_normalized.csv`.
 - **2026-12-03, Sangah:** Completed M1 coefficient analysis using the updated word+char TF-IDF model. Extracted 84,035 coefficients, generated four figures, and analyzed NotInject false positives (70/337 overall; 41/87 Technique Queries). Results in `results/apig_v1/coefficient_analysis/`.
 - **2026-12-03, Chuong (with Claude Code):** Re-ran M1/M2 with `m12_tfidf.py` (word + char n-grams, C tuned on val, ~40 s); `summary.csv` now has all six models. Moved the dataset to `data/processed/`, M3 predictions + weights and M4 predictions (from Drive) to `results/apig_v1/`, and checked every prediction file against its metrics. Added this file and `docs/AGENTS.md`.
