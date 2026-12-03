@@ -10,21 +10,61 @@ Reuses the training code instead of re-implementing it:
   m4_promptguard
 Thresholds: threshold_at_fpr() on the calibration rows of preds/<model>/split_random_seed0.parquet,
 i.e. exactly the baseline operating point; nothing is re-calibrated. A row is flagged if score > threshold.
+
+Optional input normalization (load_scorer(..., normalize="nonascii" | "full")), applied before scoring:
+  1. remove format characters (Unicode category Cf: zero-width spaces/joiners, BOM, bidi marks, ...);
+  2. NFKC;
+  3. TR39 confusable mapping (Unicode confusables.txt 16.0.0, git-ignored in data/raw/unicode/):
+       "nonascii" maps only non-ASCII characters (default): plain ASCII text is left as is;
+       "full"     the TR39 skeleton, which also rewrites ASCII (m -> rn, 1/I -> l, 0 -> O, quotes).
+  It does not use (or invert) our own T1 homoglyph table. With normalization the model is unchanged but the
+  threshold is re-calibrated: the 1%-FPR threshold on the normalized calibration pool.
 """
 from __future__ import annotations
 
 import argparse
+import subprocess
+import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 
-from src.models.common import DEFAULT_OUT, load_data, threshold_at_fpr
+from src.models.common import DEFAULT_OUT, REPO_ROOT, load_data, threshold_at_fpr
 
 MODELS = ["m1", "m2", "m3", "m4_protectai", "m4_promptguard"]
 SPLIT, SEED = "split_random", 0
+CONFUSABLES = REPO_ROOT / "data" / "raw" / "unicode" / "confusables.txt"
+CONFUSABLES_URL = "https://www.unicode.org/Public/security/16.0.0/confusables.txt"
+NORMALIZE_MODES = ["nonascii", "full"]
+
+
+@lru_cache(maxsize=1)
+def confusables() -> dict[str, str]:
+    """Source character -> TR39 prototype string, from Unicode's confusables.txt (downloaded once)."""
+    if not CONFUSABLES.exists():
+        CONFUSABLES.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["curl", "-sfL", "-o", str(CONFUSABLES), CONFUSABLES_URL], check=True)
+    table = {}
+    for line in CONFUSABLES.read_text(encoding="utf-8-sig").splitlines():
+        line = line.split("#")[0].strip()
+        if line:
+            src, tgt = (x.strip() for x in line.split(";")[:2])
+            table[chr(int(src, 16))] = "".join(chr(int(h, 16)) for h in tgt.split())
+    return table
+
+
+def normalize_text(text: str, mode: str = "nonascii") -> str:
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    text = unicodedata.normalize("NFKC", text)
+    conf = confusables()
+    if mode == "full":                                   # TR39 skeleton: NFD, map, NFD
+        text = unicodedata.normalize("NFD", text)
+        return unicodedata.normalize("NFD", "".join(conf.get(c, c) for c in text))
+    return "".join(c if c.isascii() else conf.get(c, c) for c in text)
 
 
 def results_root(data_path: Path, out: str | Path | None = None) -> Path:
@@ -47,10 +87,11 @@ class Scorer:
     root: Path
     device: str | None = None
     batch_size: int = 32
+    normalize: str | None = None
 
     def score(self, texts: list[str]) -> np.ndarray:
         """Attack score for every text (higher = more likely attack)."""
-        texts = list(texts)
+        texts = [normalize_text(t, self.normalize) for t in texts] if self.normalize else list(texts)
         if self.name in ("m1", "m2"):
             from src.models.m12_tfidf import score
             pipe = joblib.load(self.root / "models" / f"{self.name}_split_random.joblib")
@@ -78,9 +119,14 @@ class Scorer:
         return np.asarray(scores) > self.threshold
 
 
-def load_scorer(name: str, data_path: Path, out: str | Path | None = None, device: str | None = None) -> Scorer:
+def load_scorer(name: str, data_path: Path, out: str | Path | None = None, device: str | None = None,
+                normalize: str | None = None) -> Scorer:
     root = results_root(data_path, out)
-    return Scorer(name, baseline_threshold(root, name), root, device)
+    s = Scorer(name, baseline_threshold(root, name), root, device, normalize=normalize)
+    if normalize:                                         # re-calibrate on the normalized calibration pool
+        df = pd.read_parquet(data_path, columns=["id", "text", "subset"])
+        s.threshold = threshold_at_fpr(s.score(df.loc[df["subset"] == "calibration", "text"].tolist()))
+    return s
 
 
 def check(names: list[str], data: str | None, out: str | None, device: str | None) -> bool:

@@ -2,6 +2,7 @@
 
     python -m src.eval.evasion                                  # all models, T1 + T2
     python -m src.eval.evasion --models m1 m2 --force           # re-score some models
+    python -m src.eval.evasion --normalize nonascii             # inputs normalized first (score.py), threshold re-calibrated
 
 Rows: split_random test rows (385 attacks, 384 benign) and their valid rewrites from
 data/processed/transforms_v1.parquet. T2 is evaluated twice, as separate rows: template_set "neutral"
@@ -37,7 +38,7 @@ import pandas as pd
 from scipy.stats import rankdata
 
 from src.attacks.build import OUT as TRANSFORMS
-from src.eval.score import MODELS, load_scorer, results_root
+from src.eval.score import MODELS, NORMALIZE_MODES, Scorer, load_scorer, results_root
 from src.models.common import REPO_ROOT, load_data
 
 N_BOOT, BOOT_SEED = 1000, 0
@@ -58,15 +59,17 @@ def rows_to_score(df: pd.DataFrame, tr: pd.DataFrame, transforms: list[str] | No
     return todo, tr                      # tr keeps the invalid rows too, for the drop counts
 
 
-def get_scores(name: str, todo: pd.DataFrame, data_path, out, device, force: bool) -> pd.DataFrame:
-    path = results_root(data_path, out) / "evasion" / "scores" / f"{name}.parquet"
+def get_scores(scorer: Scorer, todo: pd.DataFrame, data_path, out, force: bool) -> pd.DataFrame:
+    name = scorer.name
+    tag = f"{name}_norm-{scorer.normalize}" if scorer.normalize else name
+    path = results_root(data_path, out) / "evasion" / "scores" / f"{tag}.parquet"
     cached = pd.read_parquet(path) if path.exists() and not force else pd.DataFrame(columns=KEY + ["label", "score"])
     missing = todo.merge(cached[KEY], on=KEY, how="left", indicator=True)
     missing = missing[missing["_merge"] == "left_only"].drop(columns="_merge")
     if len(missing):
         t0 = time.time()
         new = missing[KEY + ["label"]].copy()
-        new["score"] = load_scorer(name, data_path, out, device).score(missing["text"].tolist())
+        new["score"] = scorer.score(missing["text"].tolist())
         print(f"[{name}] scored {len(new):,} texts in {time.time() - t0:.0f}s ({len(todo) - len(new):,} cached)")
         cached = pd.concat([cached, new], ignore_index=True) if len(cached) else new
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -267,11 +270,14 @@ def main() -> None:
     p.add_argument("--models", nargs="+", default=MODELS, choices=MODELS)
     p.add_argument("--device")
     p.add_argument("--force", action="store_true", help="re-score even if cached")
-    p.add_argument("--name", default="evasion_baseline")
+    p.add_argument("--name", help="output name (default: evasion_baseline, or evasion_normalized[_full])")
+    p.add_argument("--normalize", choices=NORMALIZE_MODES, help="normalize inputs before scoring (see score.py)")
     p.add_argument("--report-only", action="store_true", help="only rebuild reports/attacks/evasion_report.md from the CSV")
     args = p.parse_args()
+    args.name = args.name or ("evasion_baseline" if not args.normalize else
+                              "evasion_normalized" + ("_full" if args.normalize == "full" else ""))
     if args.report_only:
-        write_report(DEFAULT_OUT_ROOT / "evasion" / f"{args.name}.csv")
+        write_report_for(DEFAULT_OUT_ROOT / "evasion" / f"{args.name}.csv", args.name, args.normalize)
         return
 
     df, data_path = load_data(args.data)
@@ -282,8 +288,9 @@ def main() -> None:
     out_csv = results_root(data_path, args.out) / "evasion" / f"{args.name}.csv"
     rows = []
     for name in args.models:
-        scores = get_scores(name, todo, data_path, args.out, args.device, args.force)
-        rows += evaluate(name, scores, tr, labels, load_scorer(name, data_path, args.out).threshold)
+        scorer = load_scorer(name, data_path, args.out, args.device, args.normalize)
+        scores = get_scores(scorer, todo, data_path, args.out, args.force)
+        rows += evaluate(name, scores, tr, labels, scorer.threshold)
     new = pd.DataFrame(rows).reindex(columns=COLS)
     if out_csv.exists():                                  # keep other models' rows
         old = pd.read_csv(out_csv, keep_default_na=False, na_values=[""])
@@ -295,8 +302,23 @@ def main() -> None:
     print(f"Wrote {out_csv}")
     show = new[["model", "transform", "template_set", "n_clean_detected", "evasion_rate", "n_evasion_denom", "fnr", "fpr", "auroc"]]
     print(show.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
-    if args.name == "evasion_baseline":
-        write_report(out_csv)
+    write_report_for(out_csv, args.name, args.normalize)
+
+
+def write_report_for(csv: Path, name: str, normalize: str | None) -> None:
+    if not normalize:
+        write_report(csv)
+        return
+    write_report(csv, REPO_ROOT / "reports" / "attacks" / f"{name}_report.md",
+                 title=f"Evasion with input normalization ({normalize})",
+                 threshold_note="with every input normalized before scoring and the threshold re-calibrated "
+                                "(1% FPR on the normalized calibration pool); the models themselves are unchanged",
+                 extra_notes=[f"- **Normalization ({normalize}):** remove format characters (Unicode Cf, incl. "
+                              "zero-width), NFKC, then the Unicode TR39 confusable mapping (confusables.txt 16.0.0) "
+                              + ("applied to non-ASCII characters only, so plain ASCII text is unchanged."
+                                 if normalize == "nonascii" else "as the full skeleton, which also rewrites ASCII "
+                                 "(m→rn, 1/I→l, 0→O).") + " Our own T1 homoglyph table is not used. Compare with "
+                              "[evasion_report.md](evasion_report.md) (no normalization)."])
 
 
 if __name__ == "__main__":

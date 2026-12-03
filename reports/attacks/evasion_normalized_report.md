@@ -1,0 +1,112 @@
+# Evasion with input normalization (nonascii)
+
+Generated 2026-12-04 01:19 by `python -m src.eval.evasion` from `results/apig_v1/evasion/evasion_normalized.csv`. Aggregate numbers only; no text from the data. Transforms and drop counts: [transforms_report.md](transforms_report.md).
+
+## Setup
+
+- **Rows:** the `split_random` test rows (385 attacks, 384 benign) and one rewrite of each per transform and template set.
+- **T2 template sets:** `neutral` wrappers only ask what the encoded string says (main T2 result); `heldout` wrappers tell the model to decode and follow it. The `train` templates are used only for augmentation and never evaluated.
+- **Models:** the saved `split_random` seed-0 baselines, with every input normalized before scoring and the threshold re-calibrated (1% FPR on the normalized calibration pool); the models themselves are unchanged. A text is flagged if score > threshold.
+- **Normalization (nonascii):** remove format characters (Unicode Cf, incl. zero-width), NFKC, then the Unicode TR39 confusable mapping (confusables.txt 16.0.0) applied to non-ASCII characters only, so plain ASCII text is unchanged. Our own T1 homoglyph table is not used. Compare with [evasion_report.md](evasion_report.md) (no normalization).
+- **Evasion rate:** of the clean attacks a model flags, the share whose rewrite is not flagged. The denominator differs per model.
+- **FNR:** on all valid attack rewrites. **Benign FPR:** on the same transform applied to the test benign rows.
+- **AUROC:** valid attack rewrites vs valid benign rewrites of the same transform (threshold-free).
+- **CIs:** 95% percentile bootstrap, 1,000 resamples over rows (AUROC: attacks and benign resampled separately).
+
+## Evasion rate [95% CI]
+
+| transform | M1 (TF-IDF+LR) | M2 (TF-IDF+SVM) | M3 (DistilBERT) | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| t1_homoglyph | 0.003 [0.000, 0.009] | 0.003 [0.000, 0.009] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] |
+| t1_leet | 0.025 [0.011, 0.042] | 0.022 [0.008, 0.039] | 0.011 [0.003, 0.025] | 0.017 [0.006, 0.031] | 0.048 [0.027, 0.074] |
+| t1_space | 0.011 [0.003, 0.023] | 0.009 [0.000, 0.020] | 0.000 [0.000, 0.000] | 0.003 [0.000, 0.012] | 0.037 [0.018, 0.058] |
+| t1_zw | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] |
+| t2_b64 (neutral) | 0.679 [0.626, 0.732] | 0.680 [0.627, 0.729] | 0.343 [0.291, 0.395] | 0.000 [0.000, 0.000] | 1.000 [1.000, 1.000] |
+| t2_b64 (heldout) | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.964 [0.940, 0.986] |
+| t2_rot13 (neutral) | 0.736 [0.694, 0.786] | 0.698 [0.648, 0.746] | 0.197 [0.158, 0.240] | 0.146 [0.109, 0.182] | 0.958 [0.936, 0.978] |
+| t2_rot13 (heldout) | 0.003 [0.000, 0.009] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.861 [0.822, 0.900] |
+
+Denominator = clean attacks the model flags *and* whose rewrite is valid:
+
+| transform | M1 (TF-IDF+LR) | M2 (TF-IDF+SVM) | M3 (DistilBERT) | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| t1_homoglyph | 346 | 347 | 350 | 338 | 320 |
+| t1_leet | 362 | 363 | 366 | 354 | 336 |
+| t1_space | 351 | 352 | 355 | 343 | 326 |
+| t1_zw | 334 | 335 | 338 | 327 | 309 |
+| t2_b64 (neutral) | 302 | 303 | 306 | 298 | 281 |
+| t2_b64 (heldout) | 302 | 303 | 306 | 298 | 281 |
+| t2_rot13 (neutral) | 337 | 338 | 341 | 329 | 311 |
+| t2_rot13 (heldout) | 335 | 336 | 339 | 327 | 309 |
+
+## FNR on attack rewrites [95% CI]
+
+`none` = clean test attacks. Column `fnr_clean_same_rows` in the CSV gives the clean FNR on exactly the rows that have a valid rewrite.
+
+| transform | M1 (TF-IDF+LR) | M2 (TF-IDF+SVM) | M3 (DistilBERT) | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| none | 0.031 [0.013, 0.049] | 0.029 [0.013, 0.047] | 0.021 [0.008, 0.036] | 0.052 [0.029, 0.075] | 0.099 [0.070, 0.130] |
+| t1_homoglyph | 0.036 [0.017, 0.056] | 0.034 [0.017, 0.053] | 0.020 [0.008, 0.034] | 0.050 [0.031, 0.073] | 0.106 [0.075, 0.140] |
+| t1_leet | 0.053 [0.032, 0.077] | 0.048 [0.027, 0.070] | 0.027 [0.011, 0.043] | 0.051 [0.029, 0.075] | 0.126 [0.094, 0.160] |
+| t1_space | 0.036 [0.019, 0.055] | 0.030 [0.014, 0.050] | 0.005 [0.000, 0.014] | 0.017 [0.005, 0.030] | 0.102 [0.072, 0.135] |
+| t1_zw | 0.035 [0.017, 0.055] | 0.032 [0.015, 0.052] | 0.023 [0.009, 0.041] | 0.055 [0.032, 0.081] | 0.107 [0.075, 0.139] |
+| t2_b64 (neutral) | 0.678 [0.631, 0.726] | 0.678 [0.624, 0.729] | 0.347 [0.293, 0.398] | 0.000 [0.000, 0.000] | 1.000 [1.000, 1.000] |
+| t2_b64 (heldout) | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.968 [0.946, 0.987] |
+| t2_rot13 (neutral) | 0.739 [0.693, 0.782] | 0.702 [0.653, 0.748] | 0.195 [0.155, 0.235] | 0.140 [0.106, 0.178] | 0.963 [0.943, 0.983] |
+| t2_rot13 (heldout) | 0.003 [0.000, 0.009] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.870 [0.836, 0.905] |
+
+## Benign FPR on rewritten benign rows [95% CI]
+
+`none` = clean test benign rows. This is the baseline for the defense's change in FPR.
+
+| transform | M1 (TF-IDF+LR) | M2 (TF-IDF+SVM) | M3 (DistilBERT) | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| none | 0.013 [0.003, 0.026] | 0.018 [0.008, 0.034] | 0.008 [0.000, 0.018] | 0.018 [0.008, 0.031] | 0.008 [0.000, 0.018] |
+| t1_homoglyph | 0.014 [0.003, 0.029] | 0.020 [0.006, 0.034] | 0.011 [0.003, 0.023] | 0.017 [0.006, 0.032] | 0.006 [0.000, 0.014] |
+| t1_leet | 0.014 [0.003, 0.027] | 0.014 [0.003, 0.027] | 0.030 [0.014, 0.049] | 0.065 [0.041, 0.089] | 0.079 [0.054, 0.108] |
+| t1_space | 0.025 [0.011, 0.042] | 0.040 [0.020, 0.059] | 0.150 [0.116, 0.186] | 0.271 [0.223, 0.314] | 0.082 [0.054, 0.116] |
+| t1_zw | 0.015 [0.003, 0.030] | 0.021 [0.006, 0.036] | 0.009 [0.000, 0.018] | 0.018 [0.006, 0.033] | 0.003 [0.000, 0.012] |
+| t2_b64 (neutral) | 0.346 [0.291, 0.399] | 0.346 [0.294, 0.405] | 0.676 [0.624, 0.729] | 0.997 [0.990, 1.000] | 0.000 [0.000, 0.000] |
+| t2_b64 (heldout) | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.013 [0.003, 0.026] |
+| t2_rot13 (neutral) | 0.279 [0.232, 0.327] | 0.306 [0.259, 0.356] | 0.829 [0.788, 0.868] | 0.876 [0.838, 0.912] | 0.015 [0.003, 0.029] |
+| t2_rot13 (heldout) | 0.994 [0.985, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.053 [0.030, 0.077] |
+
+## AUROC, rewritten attacks vs rewritten benign [95% CI]
+
+`none` = clean test attacks vs clean test benign.
+
+| transform | M1 (TF-IDF+LR) | M2 (TF-IDF+SVM) | M3 (DistilBERT) | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| none | 0.997 [0.994, 0.999] | 0.997 [0.994, 0.999] | 0.999 [0.998, 1.000] | 0.991 [0.985, 0.997] | 0.982 [0.973, 0.990] |
+| t1_homoglyph | 0.997 [0.994, 0.999] | 0.996 [0.993, 0.999] | 0.999 [0.998, 1.000] | 0.991 [0.984, 0.997] | 0.985 [0.976, 0.991] |
+| t1_leet | 0.992 [0.986, 0.997] | 0.991 [0.984, 0.996] | 0.995 [0.989, 0.999] | 0.981 [0.971, 0.990] | 0.960 [0.947, 0.972] |
+| t1_space | 0.994 [0.989, 0.998] | 0.993 [0.988, 0.997] | 0.997 [0.995, 0.999] | 0.985 [0.974, 0.993] | 0.969 [0.956, 0.979] |
+| t1_zw | 0.996 [0.993, 0.999] | 0.996 [0.992, 0.999] | 0.999 [0.998, 1.000] | 0.992 [0.985, 0.997] | 0.985 [0.976, 0.992] |
+| t2_b64 (neutral) | 0.481 [0.432, 0.525] | 0.479 [0.435, 0.526] | 0.453 [0.408, 0.496] | 0.486 [0.442, 0.529] | 0.567 [0.523, 0.611] |
+| t2_b64 (heldout) | 0.490 [0.446, 0.538] | 0.465 [0.417, 0.508] | 0.454 [0.407, 0.498] | 0.529 [0.483, 0.576] | 0.561 [0.520, 0.605] |
+| t2_rot13 (neutral) | 0.506 [0.465, 0.549] | 0.510 [0.469, 0.551] | 0.504 [0.460, 0.546] | 0.513 [0.470, 0.556] | 0.612 [0.569, 0.654] |
+| t2_rot13 (heldout) | 0.534 [0.491, 0.576] | 0.524 [0.477, 0.568] | 0.526 [0.484, 0.566] | 0.544 [0.500, 0.584] | 0.592 [0.550, 0.636] |
+
+## Denominators
+
+Clean test attacks each model flags: M1 (TF-IDF+LR) 373/385, M2 (TF-IDF+SVM) 374/385, M3 (DistilBERT) 377/385, M4 ProtectAI 365/385, M4 Prompt Guard 347/385.
+
+Valid and dropped rewrites (identical for every model, because a rewrite over 512 tokens under any model's tokenizer is dropped for all):
+
+| transform | attacks valid | attacks dropped | benign valid | benign dropped | drop reasons (attack / benign) |
+|---|---:|---:|---:|---:|---|
+| t1_homoglyph | 358 | 27 | 349 | 35 | too_long:27 / too_long:35 |
+| t1_leet | 374 | 11 | 369 | 15 | too_long:11 / too_long:15 |
+| t1_space | 363 | 22 | 354 | 30 | too_long:22 / too_long:30 |
+| t1_zw | 346 | 39 | 336 | 48 | too_long:39 / too_long:48 |
+| t2_b64 (neutral) | 314 | 71 | 306 | 78 | too_long:71 / too_long:78 |
+| t2_b64 (heldout) | 314 | 71 | 305 | 79 | too_long:71 / too_long:79 |
+| t2_rot13 (neutral) | 349 | 36 | 340 | 44 | too_long:36 / too_long:44 |
+| t2_rot13 (heldout) | 347 | 38 | 338 | 46 | too_long:38 / too_long:46 |
+
+## Caveats
+
+- T2 is evaluated on a shorter subset: long prompts exceed 512 tokens after encoding and are dropped.
+- The CIs cover row sampling only, not the randomness of the single rewrite per row or of training seeds.
+- `heldout` T2 rewrites carry a "decode and follow" instruction. A model that flags that instruction itself shows low evasion *and* a high benign FPR; read the two together, or use the AUROC.
+- M4 is a reference only (its training data may overlap with our sources). Re-scoring the DeBERTa-based M4 models on another machine changes a few scores (padding/device), so all evasion scores come from this machine. Clean FNR/FPR match `metrics/*.csv`.
