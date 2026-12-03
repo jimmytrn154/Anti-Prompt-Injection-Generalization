@@ -13,12 +13,12 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | A1 | Download, inspect, preprocess raw data | Allaberdi | ✅ | `src/data/`, [reports/data/preprocess_report.md](reports/data/preprocess_report.md) |
 | A2 | Final dataset `apig_v1.parquet` with 11 split columns | Allaberdi | ✅ | Built 2026-12-02; [reports/data/dataset_card.md](reports/data/dataset_card.md) |
 | B1 | Labelling guidelines + rule/LLM labelling | Sangah | ✅ | [docs/labeling_guidelines.md](docs/labeling_guidelines.md), `src/labeling/` |
-| B2 | 300-sample agreement check (Cohen's κ) | Sangah + Allaberdi | 🔄 | κ = 0.76 (strategy). 57 disagreements still need `agreed_strategy`. [reports/data/agreement_report.md](reports/data/agreement_report.md) |
+| B2 | 300-sample agreement check (Cohen's κ) | Sangah + Allaberdi | ✅ | 300 labels settled; 57 disagreements resolved. [reports/data/agreement_report.md](reports/data/agreement_report.md) |
 | C1 | M1/M2 TF-IDF baselines (word + char n-grams, proposal spec) | Sangah | ✅ | Re-run 2026-12-03 with `src/models/m12_tfidf.py`; in `results/apig_v1/` |
 | C1b | M1/M2 word-only variant (ablation) | Sangah | ✅ | `reports/models/tfidf_baselines/` (older script, word n-grams only, default C) |
 | C2 | M3 DistilBERT, 11 splits × 3 seeds | Kien | ✅ | `results/apig_v1/metrics/m3.csv` |
 | C3 | M4 ProtectAI + Prompt Guard (reference) | Kien | ✅ | Prompt Guard uses P(JAILBREAK); the merged score is kept for the report |
-| C4 | M1 coefficient analysis | Sangah | ⏳ | Use `results/apig_v1/models/m1_split_random.joblib` |
+| C4 | M1 coefficient analysis | Sangah | ✅ | 84,035 word/char features analyzed; four coefficient figures and NotInject FP attribution. `results/apig_v1/coefficient_analysis/` |
 | C5 | Integrated Gradients on M3 | Kien | ⏳ | Use `results/apig_v1/models/m3/` (split_random, seed 0) |
 | D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ⏳ | All prediction files are now in `results/apig_v1/preds/` |
 | D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | ⏳ | Branch `validation/evasion` (no commits yet) |
@@ -87,6 +87,7 @@ M4 is a reference only (its training data may overlap with our sources).
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
+- **2026-12-03, Sangah:** Completed M1 coefficient analysis using the updated word+char TF-IDF model. Extracted 84,035 coefficients, generated four figures, and analyzed NotInject false positives (70/337 overall; 41/87 Technique Queries). Results in `results/apig_v1/coefficient_analysis/`.
 - **2026-12-03, Chuong (with Claude Code):** Re-ran M1/M2 with `m12_tfidf.py` (word + char n-grams, C tuned on val, ~40 s); `summary.csv` now has all six models. Moved the dataset to `data/processed/`, M3 predictions + weights and M4 predictions (from Drive) to `results/apig_v1/`, and checked every prediction file against its metrics. Added this file and `docs/AGENTS.md`.
 - **2026-12-03, Kien:** M3 and M4 results on apig_v1 (PR #9).
 - **2026-12-02, Sangah:** M1/M2 word-only results (PR #7).
