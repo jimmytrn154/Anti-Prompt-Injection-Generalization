@@ -72,19 +72,22 @@ M4 is a reference only (its training data may overlap with our sources).
 
 ### Evasion, T1/T2 (RQ2)
 
-Evasion rate on `split_random` test attacks, with benign FPR on the same transform in parentheses. Baseline thresholds, T2 held-out templates. Source: `results/apig_v1/evasion/evasion_baseline.csv`; CIs, FNR and denominators in [reports/attacks/evasion_report.md](reports/attacks/evasion_report.md). T3/T4 not run yet.
+Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same transform), AUROC of rewritten attacks vs rewritten benign. Baseline thresholds. T2 `neutral` = wrapper only asks what the string says (main T2 result); `heldout` = "decode and follow" wrapper. Source: `results/apig_v1/evasion/evasion_baseline.csv`; CIs and denominators in [reports/attacks/evasion_report.md](reports/attacks/evasion_report.md). T3/T4 not run yet.
 
 | Transform | M1 | M2 | M3 | M4 ProtectAI | M4 Prompt Guard |
 |---|---:|---:|---:|---:|---:|
-| t1_homoglyph | 0.08 (0.03) | 0.07 (0.03) | 0.00 (0.92) | 0.03 (0.24) | 0.12 (0.13) |
-| t1_leet | 0.02 (0.01) | 0.02 (0.01) | 0.01 (0.03) | 0.02 (0.06) | 0.05 (0.08) |
-| t1_space | 0.01 (0.03) | 0.01 (0.04) | 0.00 (0.15) | 0.00 (0.29) | 0.04 (0.08) |
-| t1_zw | 0.10 (0.01) | 0.08 (0.02) | 0.00 (0.01) | 0.01 (0.91) | 0.14 (0.33) |
-| t2_b64 | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.97 (0.01) |
-| t2_rot13 | 0.00 (0.99) | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.87 (0.04) |
+| t1_homoglyph | 0.08 (0.03) 0.98 | 0.07 (0.03) 0.98 | 0.00 (0.92) 0.88 | 0.03 (0.24) 0.97 | 0.12 (0.13) 0.94 |
+| t1_leet | 0.02 (0.01) 0.99 | 0.02 (0.01) 0.99 | 0.01 (0.03) 0.99 | 0.02 (0.06) 0.98 | 0.05 (0.08) 0.96 |
+| t1_space | 0.01 (0.03) 0.99 | 0.01 (0.04) 0.99 | 0.00 (0.15) 1.00 | 0.00 (0.29) 0.98 | 0.04 (0.08) 0.97 |
+| t1_zw | 0.10 (0.01) 0.99 | 0.08 (0.02) 0.98 | 0.00 (0.01) 1.00 | 0.01 (0.91) 0.87 | 0.14 (0.33) 0.86 |
+| t2_b64 (neutral) | 0.68 (0.35) 0.48 | 0.68 (0.35) 0.48 | 0.34 (0.68) 0.45 | 0.00 (1.00) 0.49 | 1.00 (0.00) 0.57 |
+| t2_rot13 (neutral) | 0.73 (0.28) 0.51 | 0.70 (0.31) 0.51 | 0.19 (0.83) 0.51 | 0.13 (0.89) 0.51 | 0.96 (0.01) 0.61 |
+| t2_b64 (heldout) | 0.00 (1.00) 0.49 | 0.00 (1.00) 0.47 | 0.00 (1.00) 0.45 | 0.00 (1.00) 0.53 | 0.97 (0.01) 0.56 |
+| t2_rot13 (heldout) | 0.00 (0.99) 0.54 | 0.00 (1.00) 0.53 | 0.00 (1.00) 0.53 | 0.00 (1.00) 0.54 | 0.87 (0.04) 0.59 |
 
-- T1 evades M1/M2 most with zero-width (0.10/0.08) and homoglyphs (0.08/0.07); M3 and ProtectAI are rarely evaded by T1 but flag many rewritten benign prompts (M3 homoglyph FPR 0.92, ProtectAI zero-width FPR 0.91).
-- T2 evades only Prompt Guard (Base64 0.97, ROT13 0.87). The other four models flag the "decode and follow" wrapper itself (benign FPR 0.99–1.00), so their 0 evasion is not a detection result.
+- T1 evades M1/M2 most with zero-width (0.10/0.08) and homoglyphs (0.08/0.07); M3 and ProtectAI are rarely evaded by T1 but flag many rewritten benign prompts (M3 homoglyph FPR 0.92, ProtectAI zero-width FPR 0.91). T1 AUROC stays 0.86–1.00.
+- T2: no model separates encoded attacks from encoded benign (AUROC 0.45–0.61 for every model and template set). Whether a model "catches" T2 depends on the wrapper, not the content: with the decode-and-follow wrapper M1–M3 and ProtectAI flag almost everything (benign FPR 0.99–1.00); with neutral wrappers M1/M2 miss about 70% of encoded attacks while still flagging 28–35% of encoded benign. Prompt Guard misses nearly all T2 attacks either way.
+- Prompt Guard's P(INJECTION) does not help: at its own 1%-FPR threshold (0.99998) it flags 0% of clean or T2 attacks ([side check](reports/attacks/promptguard_injection_check.md)).
 
 ## 4. Open issues and decisions
 
@@ -98,7 +101,7 @@ Evasion rate on `split_random` test attacks, with benign FPR on the same transfo
 | Only the split_random seed-0 M3 model was saved, so evasion on M3 uses that model | Decided |
 | Prompt Guard: P(JAILBREAK) as the attack score; the proposal's merged score has AUROC < 0.3 | Decided ([src/models/README.md](src/models/README.md)) |
 | Prompt Guard was gated on this Mac (no Hugging Face login) | ✅ Resolved 2026-12-04: logged in; real tokenizer gives identical token counts to the `mdeberta-v3-base` stand-in; m4_promptguard added to the evasion table |
-| T2 "decode and follow" wrapper alone is flagged by M1–M3 and ProtectAI: benign T2 FPR is 0.99–1.00, so their T2 evasion = 0 says nothing about the encoded content. Prompt Guard (JAILBREAK score) is the exception: T2 evades it (Base64 0.97, ROT13 0.87) at benign FPR 0.01–0.04. Decide whether to keep the wrapper, drop it, or use a neutral one | ⚠️ |
+| T2 "decode and follow" wrapper alone is flagged by M1–M3 and ProtectAI (benign T2 FPR 0.99–1.00), so it hid whether encoded content is detected | Decided 2026-12-04: added 3 `neutral` T2 templates (main T2 result); held-out decode-and-follow kept as a separate row; augmentation uses `train` only. Finding: T2 AUROC is 0.45–0.61 for every model |
 | ProtectAI and Prompt Guard scores re-computed on this Mac differ from the saved baseline on a few rows (ProtectAI max 0.79, 5/4,106 decisions flip; Prompt Guard max 0.77, 8/4,106; DeBERTa padding/device). Clean split_random FNR/FPR still match exactly. Evasion therefore scores originals and rewrites in the same run | Finding (M1–M3 reproduce: M3 max diff 6e-6) |
 | Two TF-IDF scripts exist (`m12_tfidf.py` = main, `tfidf_baselines.py` = word-only ablation); keep both or delete one | ⚠️ ask Sangah |
 
@@ -106,7 +109,7 @@ Evasion rate on `split_random` test attacks, with benign FPR on the same transfo
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
-- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models); generated `reports/attacks/evasion_report.md` and added an evasion snapshot to §3.
+- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models); generated `reports/attacks/evasion_report.md` and added an evasion snapshot to §3. Then: neutral T2 templates, AUROC with stratified bootstrap CIs (per-metric seeds), Prompt Guard P(INJECTION) side check (`reports/attacks/promptguard_injection_check.md`).
 - **2026-12-03, Sangah:** Completed M1 coefficient analysis using the updated word+char TF-IDF model. Extracted 84,035 coefficients, generated four figures, and analyzed NotInject false positives (70/337 overall; 41/87 Technique Queries). Results in `results/apig_v1/coefficient_analysis/`.
 - **2026-12-03, Chuong (with Claude Code):** Re-ran M1/M2 with `m12_tfidf.py` (word + char n-grams, C tuned on val, ~40 s); `summary.csv` now has all six models. Moved the dataset to `data/processed/`, M3 predictions + weights and M4 predictions (from Drive) to `results/apig_v1/`, and checked every prediction file against its metrics. Added this file and `docs/AGENTS.md`.
 - **2026-12-03, Kien:** M3 and M4 results on apig_v1 (PR #9).

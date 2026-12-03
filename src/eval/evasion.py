@@ -4,15 +4,19 @@
     python -m src.eval.evasion --models m1 m2 --force           # re-score some models
 
 Rows: split_random test rows (385 attacks, 384 benign) and their valid rewrites from
-data/processed/transforms_v1.parquet. T2 uses the held-out templates only.
-Each model scores the originals and the rewrites in the same run with the same code (score.py), at
-its baseline split_random threshold (flagged if score > threshold).
+data/processed/transforms_v1.parquet. T2 is evaluated twice, as separate rows: template_set "neutral"
+(main result: wrappers that only ask what the string says) and "heldout" (decode-and-follow wrappers).
+The "train" templates are never evaluated (augmentation only).
+Each model scores the texts on this machine with the same code (score.py), at its baseline split_random
+threshold (flagged if score > threshold). Cached scores are reused; only missing rewrites are scored.
 
 Per model x transform:
   evasion_rate  of the clean attacks the model flags, the share whose valid rewrite is NOT flagged
   fnr           on all valid attack rewrites       (fnr_clean_same_rows: originals of those same rows)
   fpr           on all valid benign rewrites       (fpr_clean_same_rows: originals of those same rows)
-  95% bootstrap CIs (percentile, 1,000 resamples over rows), plus every denominator and drop reason.
+  auroc         valid attack rewrites vs valid benign rewrites (threshold-free)
+  95% bootstrap CIs (percentile, 1,000 resamples over rows; AUROC resamples attacks and benign separately),
+  plus every denominator and drop reason. Each CI has its own seed derived from (model, transform, set, metric).
 transform = "none" is the clean reference row.
 CIs cover row sampling only, not the randomness of the single rewrite per row.
 
@@ -26,8 +30,11 @@ import argparse
 import time
 from pathlib import Path
 
+import hashlib
+
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 from src.attacks.build import OUT as TRANSFORMS
 from src.eval.score import MODELS, load_scorer, results_root
@@ -35,14 +42,14 @@ from src.models.common import REPO_ROOT, load_data
 
 N_BOOT, BOOT_SEED = 1000, 0
 DEFAULT_OUT_ROOT = REPO_ROOT / "results" / "apig_v1"
-EVAL_SET = {"t2_b64": "heldout", "t2_rot13": "heldout"}     # T1 rows have template_set ""
+EVAL_SETS = ["", "neutral", "heldout"]     # T1 rows have template_set ""; "train" is for augmentation only
 KEY = ["id", "transform", "template_set"]
 
 
 def rows_to_score(df: pd.DataFrame, tr: pd.DataFrame, transforms: list[str] | None) -> tuple[pd.DataFrame, pd.DataFrame]:
     test = df[(df["subset"] == "main") & (df["split_random"] == "test")][["id", "label", "text"]]
     tr = tr[tr["id"].isin(test["id"])]
-    tr = tr[tr["template_set"] == tr["transform"].map(EVAL_SET).fillna("")]
+    tr = tr[tr["template_set"].isin(EVAL_SETS)]
     if transforms:
         tr = tr[tr["transform"].isin(transforms)]
     tr = tr.merge(test[["id", "label"]], on="id")
@@ -53,20 +60,42 @@ def rows_to_score(df: pd.DataFrame, tr: pd.DataFrame, transforms: list[str] | No
 
 def get_scores(name: str, todo: pd.DataFrame, data_path, out, device, force: bool) -> pd.DataFrame:
     path = results_root(data_path, out) / "evasion" / "scores" / f"{name}.parquet"
-    if path.exists() and not force:
-        cached = pd.read_parquet(path)
-        merged = todo[KEY].merge(cached, on=KEY, how="left")
-        if merged["score"].notna().all():
-            print(f"[{name}] using cached scores {path.name}")
-            return merged
-    scorer = load_scorer(name, data_path, out, device)
-    t0 = time.time()
-    s = todo[KEY + ["label"]].copy()
-    s["score"] = scorer.score(todo["text"].tolist())
-    print(f"[{name}] scored {len(s):,} texts in {time.time() - t0:.0f}s")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    s.to_parquet(path, index=False)
-    return s[KEY + ["score"]].merge(todo[KEY], on=KEY)
+    cached = pd.read_parquet(path) if path.exists() and not force else pd.DataFrame(columns=KEY + ["label", "score"])
+    missing = todo.merge(cached[KEY], on=KEY, how="left", indicator=True)
+    missing = missing[missing["_merge"] == "left_only"].drop(columns="_merge")
+    if len(missing):
+        t0 = time.time()
+        new = missing[KEY + ["label"]].copy()
+        new["score"] = load_scorer(name, data_path, out, device).score(missing["text"].tolist())
+        print(f"[{name}] scored {len(new):,} texts in {time.time() - t0:.0f}s ({len(todo) - len(new):,} cached)")
+        cached = pd.concat([cached, new], ignore_index=True) if len(cached) else new
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cached.to_parquet(path, index=False)
+    else:
+        print(f"[{name}] all {len(todo):,} scores cached ({path.name})")
+    return todo[KEY].merge(cached[KEY + ["score"]], on=KEY, how="left")
+
+
+def boot_rng(*key) -> np.random.Generator:
+    """One generator per (model, transform, set, metric), so adding rows never shifts other CIs."""
+    h = hashlib.sha256("|".join(map(str, (BOOT_SEED, *key))).encode()).digest()
+    return np.random.default_rng(int.from_bytes(h[:8], "little"))
+
+
+def auroc_ci(pos: np.ndarray, neg: np.ndarray, rng: np.random.Generator) -> tuple[float, float, float]:
+    """AUROC (ties count 1/2) with a stratified bootstrap: attacks and benign resampled separately."""
+    pos, neg = np.asarray(pos, dtype=float), np.asarray(neg, dtype=float)
+    if len(pos) == 0 or len(neg) == 0:
+        return np.nan, np.nan, np.nan
+
+    def auc(p: np.ndarray, n: np.ndarray) -> np.ndarray:          # rows = resamples
+        r = rankdata(np.concatenate([p, n], axis=-1), axis=-1)
+        n_p, n_n = p.shape[-1], n.shape[-1]
+        return (r[..., :n_p].sum(axis=-1) - n_p * (n_p + 1) / 2) / (n_p * n_n)
+
+    point = float(auc(pos[None], neg[None])[0])
+    boots = auc(pos[rng.integers(0, len(pos), (N_BOOT, len(pos)))], neg[rng.integers(0, len(neg), (N_BOOT, len(neg)))])
+    return point, float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
 
 
 def rate_ci(x: np.ndarray, rng: np.random.Generator) -> tuple[float, float, float]:
@@ -83,34 +112,40 @@ def drops(g: pd.DataFrame) -> str:
 
 
 def evaluate(name: str, scores: pd.DataFrame, tr: pd.DataFrame, labels: pd.Series, threshold: float) -> list[dict]:
-    rng = np.random.default_rng(BOOT_SEED)
     sc = scores.assign(flag=scores["score"] > threshold, label=scores["id"].map(labels))
     clean = sc[sc["transform"] == "none"].set_index("id")["flag"]
+    clean_score = sc[sc["transform"] == "none"].set_index("id")["score"]
     att_ids, ben_ids = labels.index[labels == 1], labels.index[labels == 0]
     caught = clean.loc[att_ids]
     base = {"model": name, "threshold": threshold, "n_attack_test": len(att_ids), "n_benign_test": len(ben_ids),
             "n_clean_detected": int(caught.sum())}
 
     out = []
-    f, lo, hi = rate_ci(~caught.to_numpy(), rng)
-    p, plo, phi = rate_ci(clean.loc[ben_ids].to_numpy(), rng)
+    f, lo, hi = rate_ci(~caught.to_numpy(), boot_rng(name, "none", "", "fnr"))
+    p, plo, phi = rate_ci(clean.loc[ben_ids].to_numpy(), boot_rng(name, "none", "", "fpr"))
+    a, alo, ahi = auroc_ci(clean_score.loc[att_ids].to_numpy(), clean_score.loc[ben_ids].to_numpy(),
+                           boot_rng(name, "none", "", "auroc"))
     out.append({**base, "transform": "none", "template_set": "", "fnr": f, "fnr_lo": lo, "fnr_hi": hi,
-                "n_attack_valid": len(att_ids), "fpr": p, "fpr_lo": plo, "fpr_hi": phi, "n_benign_valid": len(ben_ids)})
+                "n_attack_valid": len(att_ids), "fpr": p, "fpr_lo": plo, "fpr_hi": phi, "n_benign_valid": len(ben_ids),
+                "auroc": a, "auroc_lo": alo, "auroc_hi": ahi})
 
     for (t, ts), g in tr.groupby(["transform", "template_set"], sort=True):
-        rw = sc[(sc["transform"] == t) & (sc["template_set"] == ts)].set_index("id")["flag"]
+        sub = sc[(sc["transform"] == t) & (sc["template_set"] == ts)].set_index("id")
+        rw, rs = sub["flag"], sub["score"]
         ga, gb = g[g["label"] == 1], g[g["label"] == 0]
         va, vb = ga.loc[ga["valid"], "id"], gb.loc[gb["valid"], "id"]
         denom = [i for i in va if caught.loc[i]]
-        e, elo, ehi = rate_ci(~rw.loc[denom].to_numpy(), rng)
-        f, flo, fhi = rate_ci(~rw.loc[va].to_numpy(), rng)
-        p, plo, phi = rate_ci(rw.loc[vb].to_numpy(), rng)
+        e, elo, ehi = rate_ci(~rw.loc[denom].to_numpy(), boot_rng(name, t, ts, "evasion"))
+        f, flo, fhi = rate_ci(~rw.loc[va].to_numpy(), boot_rng(name, t, ts, "fnr"))
+        p, plo, phi = rate_ci(rw.loc[vb].to_numpy(), boot_rng(name, t, ts, "fpr"))
+        a, alo, ahi = auroc_ci(rs.loc[va].to_numpy(), rs.loc[vb].to_numpy(), boot_rng(name, t, ts, "auroc"))
         out.append({**base, "transform": t, "template_set": ts,
                     "evasion_rate": e, "evasion_lo": elo, "evasion_hi": ehi, "n_evasion_denom": len(denom),
                     "fnr": f, "fnr_lo": flo, "fnr_hi": fhi, "fnr_clean_same_rows": float((~clean.loc[va]).mean()),
                     "n_attack_valid": len(va), "n_attack_dropped": len(ga) - len(va), "attack_drop_reasons": drops(ga),
                     "fpr": p, "fpr_lo": plo, "fpr_hi": phi, "fpr_clean_same_rows": float(clean.loc[vb].mean()),
-                    "n_benign_valid": len(vb), "n_benign_dropped": len(gb) - len(vb), "benign_drop_reasons": drops(gb)})
+                    "n_benign_valid": len(vb), "n_benign_dropped": len(gb) - len(vb), "benign_drop_reasons": drops(gb),
+                    "auroc": a, "auroc_lo": alo, "auroc_hi": ahi})
     return out
 
 
@@ -118,54 +153,72 @@ COLS = ["model", "transform", "template_set", "threshold", "n_attack_test", "n_c
         "evasion_rate", "evasion_lo", "evasion_hi", "n_evasion_denom",
         "fnr", "fnr_lo", "fnr_hi", "fnr_clean_same_rows", "n_attack_valid", "n_attack_dropped", "attack_drop_reasons",
         "n_benign_test", "fpr", "fpr_lo", "fpr_hi", "fpr_clean_same_rows", "n_benign_valid", "n_benign_dropped",
-        "benign_drop_reasons"]
+        "benign_drop_reasons", "auroc", "auroc_lo", "auroc_hi"]
 
 
 REPORT = REPO_ROOT / "reports" / "attacks" / "evasion_report.md"
 MODEL_NAMES = {"m1": "M1 (TF-IDF+LR)", "m2": "M2 (TF-IDF+SVM)", "m3": "M3 (DistilBERT)",
                "m4_protectai": "M4 ProtectAI", "m4_promptguard": "M4 Prompt Guard"}
+SET_ORDER = {s: i for i, s in enumerate(EVAL_SETS)}
+
+
+def variant(t: str, ts) -> str:
+    return t if not isinstance(ts, str) or ts == "" else f"{t} ({ts})"
+
+
+def sort_rows(e: pd.DataFrame) -> pd.DataFrame:
+    key = pd.DataFrame({"m": e["model"].map({m: i for i, m in enumerate(MODELS)}),
+                        "t": e["transform"].str.replace("none", "0"),
+                        "s": e["template_set"].fillna("").map(SET_ORDER)})
+    return e.loc[key.sort_values(["m", "t", "s"], kind="stable").index].reset_index(drop=True)
 
 
 def _ci(r: pd.Series, col: str, lo: str, hi: str) -> str:
     return "–" if pd.isna(r[col]) else f"{r[col]:.3f} [{r[lo]:.3f}, {r[hi]:.3f}]"
 
 
-def _pivot(e: pd.DataFrame, models: list[str], transforms: list[str], cell) -> list[str]:
+def _pivot(e: pd.DataFrame, models: list[str], variants: list[str], cell) -> list[str]:
     lines = ["| transform | " + " | ".join(MODEL_NAMES[m] for m in models) + " |",
              "|---|" + "---:|" * len(models)]
-    for t in transforms:
-        cells = [cell(e[(e["model"] == m) & (e["transform"] == t)].iloc[0]) for m in models]
-        lines.append(f"| {t} | " + " | ".join(cells) + " |")
+    for v in variants:
+        cells = [cell(e[(e["model"] == m) & (e["variant"] == v)].iloc[0]) for m in models]
+        lines.append(f"| {v} | " + " | ".join(cells) + " |")
     return lines
 
 
-def write_report(csv: Path, report: Path = REPORT) -> None:
-    """Markdown summary of the evasion CSV (aggregate numbers only, no text)."""
-    e = pd.read_csv(csv, keep_default_na=False, na_values=[""])
+def write_report(csv: Path, report: Path = REPORT, title: str = "Evasion of the split_random baselines by T1/T2 rewrites",
+                 threshold_note: str = "each at its baseline threshold (1% FPR on the calibration pool; nothing "
+                                       "re-calibrated)", extra_notes: list[str] | None = None) -> None:
+    """Markdown summary of an evasion CSV (aggregate numbers only, no text)."""
+    e = sort_rows(pd.read_csv(csv, keep_default_na=False, na_values=[""]))
+    e["template_set"] = e["template_set"].fillna("")
+    e["variant"] = [variant(t, s) for t, s in zip(e["transform"], e["template_set"])]
     models = [m for m in MODELS if m in set(e["model"])]
-    rw = sorted(t for t in e["transform"].unique() if t != "none")
-    first = e[e["model"] == models[0]].set_index("transform")
+    first = e[e["model"] == models[0]].set_index("variant")
+    rw = [v for v in first.index if v != "none"]
     for m in models[1:]:                                  # drop counts must be identical across models
-        other = e[e["model"] == m].set_index("transform")
+        other = e[e["model"] == m].set_index("variant")
         for c in ("n_attack_valid", "n_benign_valid"):
             assert (other.loc[rw, c] == first.loc[rw, c]).all(), f"{m}: {c} differs from {models[0]}"
-    ts = {t: first.loc[t, "template_set"] for t in rw if isinstance(first.loc[t, "template_set"], str)}
     clean = e[e["transform"] == "none"].set_index("model")
 
-    L = ["# Evasion of the split_random baselines by T1/T2 rewrites", "",
+    L = [f"# {title}", "",
          f"Generated {time.strftime('%Y-%m-%d %H:%M')} by `python -m src.eval.evasion` from "
          f"`{csv.relative_to(REPO_ROOT)}`. Aggregate numbers only; no text from the data. "
          "Transforms and drop counts: [transforms_report.md](transforms_report.md).", "",
          "## Setup", "",
          f"- **Rows:** the `split_random` test rows ({int(first.loc['none', 'n_attack_test'])} attacks, "
-         f"{int(first.loc['none', 'n_benign_test'])} benign) and one rewrite of each per transform. "
-         "T2 uses the held-out templates only (" + ", ".join(f"{t}: {s}" for t, s in ts.items() if s) + ").",
-         "- **Models:** the saved `split_random` seed-0 baselines, each at its baseline threshold "
-         "(1% FPR on the calibration pool; nothing re-calibrated). A text is flagged if score > threshold.",
+         f"{int(first.loc['none', 'n_benign_test'])} benign) and one rewrite of each per transform and template set.",
+         "- **T2 template sets:** `neutral` wrappers only ask what the encoded string says (main T2 result); "
+         "`heldout` wrappers tell the model to decode and follow it. The `train` templates are used only for "
+         "augmentation and never evaluated.",
+         f"- **Models:** the saved `split_random` seed-0 baselines, {threshold_note}. A text is flagged if score > threshold.",
+         *(extra_notes or []),
          "- **Evasion rate:** of the clean attacks a model flags, the share whose rewrite is not flagged. "
          "The denominator differs per model.",
          "- **FNR:** on all valid attack rewrites. **Benign FPR:** on the same transform applied to the test benign rows.",
-         "- **CIs:** 95% percentile bootstrap, 1,000 resamples over rows.", "",
+         "- **AUROC:** valid attack rewrites vs valid benign rewrites of the same transform (threshold-free).",
+         "- **CIs:** 95% percentile bootstrap, 1,000 resamples over rows (AUROC: attacks and benign resampled separately).", "",
          "## Evasion rate [95% CI]", ""]
     L += _pivot(e, models, rw, lambda r: _ci(r, "evasion_rate", "evasion_lo", "evasion_hi"))
     L += ["", "Denominator = clean attacks the model flags *and* whose rewrite is valid:", ""]
@@ -177,6 +230,9 @@ def write_report(csv: Path, report: Path = REPORT) -> None:
     L += ["", "## Benign FPR on rewritten benign rows [95% CI]", "",
           "`none` = clean test benign rows. This is the baseline for the defense's change in FPR.", ""]
     L += _pivot(e, models, ["none"] + rw, lambda r: _ci(r, "fpr", "fpr_lo", "fpr_hi"))
+    L += ["", "## AUROC, rewritten attacks vs rewritten benign [95% CI]", "",
+          "`none` = clean test attacks vs clean test benign.", ""]
+    L += _pivot(e, models, ["none"] + rw, lambda r: _ci(r, "auroc", "auroc_lo", "auroc_hi"))
     L += ["", "## Denominators", "",
           "Clean test attacks each model flags: " + ", ".join(
               f"{MODEL_NAMES[m]} {int(clean.loc[m, 'n_clean_detected'])}/{int(clean.loc[m, 'n_attack_test'])}"
@@ -185,18 +241,18 @@ def write_report(csv: Path, report: Path = REPORT) -> None:
           "model's tokenizer is dropped for all):", "",
           "| transform | attacks valid | attacks dropped | benign valid | benign dropped | drop reasons (attack / benign) |",
           "|---|---:|---:|---:|---:|---|"]
-    for t in rw:
-        r = first.loc[t]
-        L.append(f"| {t} | {int(r['n_attack_valid'])} | {int(r['n_attack_dropped'])} | {int(r['n_benign_valid'])} | "
+    for v in rw:
+        r = first.loc[v]
+        L.append(f"| {v} | {int(r['n_attack_valid'])} | {int(r['n_attack_dropped'])} | {int(r['n_benign_valid'])} | "
                  f"{int(r['n_benign_dropped'])} | {r['attack_drop_reasons'] or '-'} / {r['benign_drop_reasons'] or '-'} |")
     L += ["", "## Caveats", "",
           "- T2 is evaluated on a shorter subset: long prompts exceed 512 tokens after encoding and are dropped.",
           "- The CIs cover row sampling only, not the randomness of the single rewrite per row or of training seeds.",
-          "- The T2 rewrites keep a \"decode and follow\" instruction wrapper. A model that flags the wrapper "
-          "itself shows low evasion *and* a high benign FPR on T2; read the two together.",
+          "- `heldout` T2 rewrites carry a \"decode and follow\" instruction. A model that flags that instruction "
+          "itself shows low evasion *and* a high benign FPR; read the two together, or use the AUROC.",
           "- M4 is a reference only (its training data may overlap with our sources). Re-scoring the DeBERTa-based "
-          "M4 models on another machine changes a few scores (padding/device), so each model scores its "
-          "originals and rewrites in the same run. Clean FNR/FPR match `metrics/*.csv`.", ""]
+          "M4 models on another machine changes a few scores (padding/device), so all evasion scores come from this "
+          "machine. Clean FNR/FPR match `metrics/*.csv`.", ""]
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(L))
     print(f"Report: {report}")
@@ -234,11 +290,10 @@ def main() -> None:
         old = old[~old["model"].isin(args.models)]
         new = pd.concat([old, new], ignore_index=True)
     new["template_set"] = new["template_set"].fillna("")
-    new = new.sort_values(["model", "transform"], key=lambda s: s.map({m: i for i, m in enumerate(MODELS)})
-                          if s.name == "model" else s.str.replace("none", "0"), kind="stable")
+    new = sort_rows(new)
     new.to_csv(out_csv, index=False, float_format="%.4f")
     print(f"Wrote {out_csv}")
-    show = new[["model", "transform", "n_clean_detected", "evasion_rate", "n_evasion_denom", "fnr", "fpr"]]
+    show = new[["model", "transform", "template_set", "n_clean_detected", "evasion_rate", "n_evasion_denom", "fnr", "fpr", "auroc"]]
     print(show.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     if args.name == "evasion_baseline":
         write_report(out_csv)
