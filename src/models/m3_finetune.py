@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import math
 import random
 import time
@@ -65,6 +66,15 @@ def length_batches(lengths: np.ndarray, batch_size: int, rng: np.random.Generato
     return batches
 
 
+def pieces(b: np.ndarray, lengths: np.ndarray, max_tokens: int) -> list[np.ndarray]:
+    """Split one batch into smaller pieces of at most `max_tokens` padded tokens (long prompts only).
+    Training accumulates gradients over the pieces, so the update equals one step on the full batch
+    while peak GPU memory stays bounded (a 16 x 512 batch ran out of memory on a 16 GB Mac)."""
+    width = int(lengths[b].max())
+    per = max(1, max_tokens // width)
+    return [b[i:i + per] for i in range(0, len(b), per)]
+
+
 def collate(ids: list[list[int]], pad_id: int, device: torch.device) -> dict[str, torch.Tensor]:
     width = max(len(x) for x in ids)
     input_ids = torch.full((len(ids), width), pad_id, dtype=torch.long)
@@ -92,12 +102,13 @@ class Encoded:
 
 
 @torch.no_grad()
-def predict(model, enc: Encoded, index: np.ndarray, device, batch_size: int, amp: bool) -> np.ndarray:
+def predict(model, enc: Encoded, index: np.ndarray, device, batch_size: int, amp: bool,
+            max_tokens: int = 1 << 30) -> np.ndarray:
     """P(attack) for the given table rows."""
     model.eval()
     ids, lengths = enc.take(index)
     out = np.empty(len(ids), dtype=np.float32)
-    for b in length_batches(lengths, batch_size, None):
+    for b in (p for bb in length_batches(lengths, batch_size, None) for p in pieces(bb, lengths, max_tokens)):
         batch = collate([ids[i] for i in b], enc.pad_id, device)
         with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
             logits = model(**batch).logits
@@ -106,11 +117,12 @@ def predict(model, enc: Encoded, index: np.ndarray, device, batch_size: int, amp
 
 
 @torch.no_grad()
-def val_loss(model, enc: Encoded, index: np.ndarray, labels: np.ndarray, device, batch_size: int, amp: bool) -> float:
+def val_loss(model, enc: Encoded, index: np.ndarray, labels: np.ndarray, device, batch_size: int, amp: bool,
+             max_tokens: int = 1 << 30) -> float:
     model.eval()
     ids, lengths = enc.take(index)
     total = 0.0
-    for b in length_batches(lengths, batch_size, None):
+    for b in (p for bb in length_batches(lengths, batch_size, None) for p in pieces(bb, lengths, max_tokens)):
         batch = collate([ids[i] for i in b], enc.pad_id, device)
         y = torch.tensor(labels[b], device=device)
         with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
@@ -147,19 +159,23 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
         model.train()
         running = 0.0
         for b in length_batches(tr_len, args.batch_size, rng):
-            batch = collate([tr_ids[i] for i in b], enc.pad_id, device)
-            y = torch.tensor(y_tr[b], device=device)
-            with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
-                loss = cross_entropy(model(**batch).logits.float(), y)
             opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
+            batch_loss = 0.0
+            for piece in pieces(b, tr_len, args.max_tokens):        # gradient accumulation for long prompts
+                batch = collate([tr_ids[i] for i in piece], enc.pad_id, device)
+                y = torch.tensor(y_tr[piece], device=device)
+                with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
+                    loss = cross_entropy(model(**batch).logits.float(), y, reduction="sum") / len(b)
+                scaler.scale(loss).backward()
+                batch_loss += loss.item()
+                del batch, y, loss
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt)
             scaler.update()
             sched.step()
-            running += loss.item() * len(b)
-        vl = val_loss(model, enc, va_idx, y_va, device, args.eval_batch_size, amp)
+            running += batch_loss * len(b)
+        vl = val_loss(model, enc, va_idx, y_va, device, args.eval_batch_size, amp, 2 * args.max_tokens)
         history.append({"epoch": epoch, "train_loss": running / len(tr_idx), "val_loss": vl})
         print(f"  epoch {epoch}: train loss {running / len(tr_idx):.4f}  val loss {vl:.4f}  "
               f"({time.time() - t0:.0f}s)")
@@ -176,7 +192,7 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
 
     preds = eval_rows(parts)
     rows = preds["id"].map(dict(zip(df["id"], df.index))).to_numpy()
-    preds["score"] = predict(model, enc, rows, device, args.eval_batch_size, amp)
+    preds["score"] = predict(model, enc, rows, device, args.eval_batch_size, amp, 2 * args.max_tokens)
     extra = {"n_train": len(tr_idx), "best_epoch": best_epoch, "epochs_run": len(history),
              "best_val_loss": best_loss, "train_time_s": round(train_time, 1),
              "latency_ms": latency_ms(model, enc, rows[:100], device),
@@ -188,9 +204,12 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
         model.save_pretrained(path)
         AutoTokenizer.from_pretrained(args.model_name).save_pretrained(path)
         print(f"  saved model to {path} (for Integrated Gradients / demo)")
-    del model, opt, best
+    del model, opt, best, sched, scaler
+    gc.collect()                                   # free GPU memory between runs (MPS ran out after 18 runs)
     if device.type == "cuda":
         torch.cuda.empty_cache()
+    elif device.type == "mps":
+        torch.mps.empty_cache()
 
 
 @torch.no_grad()
@@ -221,6 +240,8 @@ def main() -> None:
     p.add_argument("--max-len", type=int, default=512)
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--eval-batch-size", type=int, default=64)
+    p.add_argument("--max-tokens", type=int, default=4096,
+                   help="max padded tokens per forward pass in training (longer batches are split; same result)")
     p.add_argument("--lr", type=float, default=2e-5)
     p.add_argument("--weight-decay", type=float, default=0.01)
     p.add_argument("--warmup", type=float, default=0.1, help="fraction of steps for linear warmup")
