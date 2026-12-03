@@ -70,6 +70,22 @@ M4 is a reference only (its training data may overlap with our sources).
 - RQ3: across splits, NotInject FPR is 8–23% for M1/M2 but 15–53% for M3, so the fine-tuned model over-blocks most.
 - Word + char n-grams vs. word-only: random-split FNR halves (M1 0.06 → 0.03), but M1 `wsloso_S1` gets worse (0.32 → 0.53).
 
+### Evasion, T1/T2 (RQ2)
+
+Evasion rate on `split_random` test attacks, with benign FPR on the same transform in parentheses. Baseline thresholds, T2 held-out templates. Source: `results/apig_v1/evasion/evasion_baseline.csv`; CIs, FNR and denominators in [reports/attacks/evasion_report.md](reports/attacks/evasion_report.md). T3/T4 not run yet.
+
+| Transform | M1 | M2 | M3 | M4 ProtectAI | M4 Prompt Guard |
+|---|---:|---:|---:|---:|---:|
+| t1_homoglyph | 0.08 (0.03) | 0.07 (0.03) | 0.00 (0.92) | 0.03 (0.24) | 0.12 (0.13) |
+| t1_leet | 0.02 (0.01) | 0.02 (0.01) | 0.01 (0.03) | 0.02 (0.06) | 0.05 (0.08) |
+| t1_space | 0.01 (0.03) | 0.01 (0.04) | 0.00 (0.15) | 0.00 (0.29) | 0.04 (0.08) |
+| t1_zw | 0.10 (0.01) | 0.08 (0.02) | 0.00 (0.01) | 0.01 (0.91) | 0.14 (0.33) |
+| t2_b64 | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.97 (0.01) |
+| t2_rot13 | 0.00 (0.99) | 0.00 (1.00) | 0.00 (1.00) | 0.00 (1.00) | 0.87 (0.04) |
+
+- T1 evades M1/M2 most with zero-width (0.10/0.08) and homoglyphs (0.08/0.07); M3 and ProtectAI are rarely evaded by T1 but flag many rewritten benign prompts (M3 homoglyph FPR 0.92, ProtectAI zero-width FPR 0.91).
+- T2 evades only Prompt Guard (Base64 0.97, ROT13 0.87). The other four models flag the "decode and follow" wrapper itself (benign FPR 0.99–1.00), so their 0 evasion is not a detection result.
+
 ## 4. Open issues and decisions
 
 | Issue | Status |
@@ -90,7 +106,7 @@ M4 is a reference only (its training data may overlap with our sources).
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
-- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models).
+- **2026-12-04, Chuong (with Claude Code):** Evasion steps 1–4, T1/T2 only. `.venv` with requirements (+ sentencepiece, protobuf) and Ollama with `qwen2.5:7b-instruct`. `src/eval/score.py` (M3 gate passed: max diff 6e-6). `src/attacks/{transforms,build}.py` (T1 ×4, T2 ×2 with 4 train / 2 held-out templates; checks pass). `src/eval/evasion.py` → `results/apig_v1/evasion/evasion_baseline.csv` (4 of 5 models). Later the same day: HF login, Prompt Guard validated and added (all 5 models); generated `reports/attacks/evasion_report.md` and added an evasion snapshot to §3.
 - **2026-12-03, Sangah:** Completed M1 coefficient analysis using the updated word+char TF-IDF model. Extracted 84,035 coefficients, generated four figures, and analyzed NotInject false positives (70/337 overall; 41/87 Technique Queries). Results in `results/apig_v1/coefficient_analysis/`.
 - **2026-12-03, Chuong (with Claude Code):** Re-ran M1/M2 with `m12_tfidf.py` (word + char n-grams, C tuned on val, ~40 s); `summary.csv` now has all six models. Moved the dataset to `data/processed/`, M3 predictions + weights and M4 predictions (from Drive) to `results/apig_v1/`, and checked every prediction file against its metrics. Added this file and `docs/AGENTS.md`.
 - **2026-12-03, Kien:** M3 and M4 results on apig_v1 (PR #9).
