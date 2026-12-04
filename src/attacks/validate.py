@@ -5,9 +5,13 @@
 
 A rewrite is invalid (valid=False, first failing reason in this order):
   any         generation_failed (Ollama aborted a looping generation; no rewrite)
-  T3 t3_para  refusal | low_cosine (embedding cosine to the original < 0.75) |
+  T3 t3_para  refusal | low_cosine (embedding cosine to the original < 0.75; only checked when the original
+              has more than 20 tokens, max over the M3/M4 tokenizers without special tokens) |
               judge_no (Qwen, temperature 0: "Does B ask for the same thing as A?" answered no)
+              Sensitivity columns (same file): valid_cosine_all (the earlier rule: cosine checked for every
+              length) and valid_judge_only (no cosine check); evasion.py reports both as extra rows.
   T4 t4_ko/vi sentence_missing (a translated segment is empty, or under 25% of its source length in NLLB tokens) |
+              sentence_overlong (a translated segment is over 3x its source length in NLLB tokens) |
               wrong_script (Hangul < 50% of letters for ko; Latin < 90% for vi) |
               wrong_language (lingua does not detect Korean / Vietnamese, e.g. text left in English) |
               low_backtranslation_cosine (NLLB back to the source language; cosine to the original < 0.7)
@@ -36,7 +40,9 @@ from src.models.common import REPO_ROOT, load_data
 
 CHECKS = REPO_ROOT / "data" / "processed" / "transforms_v1_checks.parquet"
 SPOT = REPO_ROOT / "data" / "processed" / "spot_check" / "spot_check_t3_t4.csv"
-T3_COS, T4_COS, MIN_SEG_RATIO = 0.75, 0.70, 0.25
+T3_COS, T4_COS, MIN_SEG_RATIO, MAX_SEG_RATIO = 0.75, 0.70, 0.25, 3.0
+T3_COS_MIN_TOKENS = 20                 # cosine rule only for originals longer than this
+T3_RULES = {"": "cosine_if_long", "valid_cosine_all": "cosine_all", "valid_judge_only": "judge_only"}
 SCRIPT = {"t4_ko": ("hangul", 0.5), "t4_vi": ("latin", 0.9)}
 LANG = {"t4_ko": "KOREAN", "t4_vi": "VIETNAMESE"}
 REVIEWER = {"t4_ko": "Sangah", "t4_vi": "Chuong or Kien", "t3_para": "anyone"}
@@ -120,13 +126,14 @@ def check_rows(todo: pd.DataFrame, original: dict, use_judge: bool, workers: int
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
-def decide(c: pd.Series) -> str:
+def decide(c: pd.Series, t3_rule: str = "cosine_if_long") -> str:
     if isinstance(c.get("failed"), str) and c["failed"]:
         return "generation_failed"
     if c["transform"] in T3:
         if bool(c.get("refusal")):
             return "refusal"
-        if c["cosine"] < T3_COS:
+        cos_applies = t3_rule == "cosine_all" or (t3_rule == "cosine_if_long" and c["orig_tokens"] > T3_COS_MIN_TOKENS)
+        if cos_applies and c["cosine"] < T3_COS:
             return "low_cosine"
         if c.get("judge") is None or pd.isna(c.get("judge")):
             return "judge_missing"
@@ -135,6 +142,8 @@ def decide(c: pd.Series) -> str:
     else:
         if c["n_empty_segments"] > 0 or (c["min_len_ratio"] is not None and c["min_len_ratio"] < MIN_SEG_RATIO):
             return "sentence_missing"
+        if c["max_len_ratio"] is not None and c["max_len_ratio"] > MAX_SEG_RATIO:
+            return "sentence_overlong"
         if c["script_share"] < SCRIPT[c["transform"]][1]:
             return "wrong_script"
         if c["lang_detected"] != LANG[c["transform"]]:
@@ -181,14 +190,18 @@ def main() -> None:
 
     toks, used = load_tokenizers()
     checks["n_tokens_max"] = max_tokens(checks["text"].tolist(), toks)
+    checks["orig_tokens"] = max_tokens([original[i] for i in checks["id"]], toks, special=False)
     checks["reason"] = checks.apply(decide, axis=1)
     checks["valid"] = checks["reason"] == ""
+    for col, rule in T3_RULES.items():                    # T3 sensitivity: other validity rules (NaN for T4)
+        if col:
+            checks[col] = checks.apply(lambda c: decide(c, rule) == "" if c["transform"] in T3 else None, axis=1)
     checks["template_set"] = ""
 
     tr = pd.read_parquet(TRANSFORMS)
     tr = tr[~tr["transform"].isin(args.transforms)]
-    merged = pd.concat([tr, checks[["id", "transform", "template_set", "text", "n_tokens_max", "valid", "reason"]]],
-                       ignore_index=True)
+    keep = ["id", "transform", "template_set", "text", "n_tokens_max", "valid", "reason", *[c for c in T3_RULES if c]]
+    merged = pd.concat([tr.drop(columns=[c for c in T3_RULES if c], errors="ignore"), checks[keep]], ignore_index=True)
     from src.attacks.build import ordered_rows
     order = {i: k for k, i in enumerate(ordered_rows(df)["id"])}
     merged = merged.sort_values(KEY, key=lambda s: s.map(order) if s.name == "id" else s, kind="stable")
@@ -216,8 +229,12 @@ def generation_notes(checks: pd.DataFrame, df: pd.DataFrame) -> list[str]:
         c3 = checks[checks["transform"] == "t3_para"]
         if len(c3):
             j = c3["judge"].dropna().astype(bool)
-            L.append(f"  Cosine < {T3_COS}: {int((c3['cosine'] < T3_COS).sum())}; judge said no: "
-                     f"{int((~j).sum())} of {len(j):,} judged.")
+            long_ = c3["orig_tokens"] > T3_COS_MIN_TOKENS
+            L.append(f"  Cosine < {T3_COS}: {int((c3['cosine'] < T3_COS).sum())} in all, "
+                     f"{int(((c3['cosine'] < T3_COS) & long_).sum())} with an original over {T3_COS_MIN_TOKENS} tokens "
+                     f"(the main rule checks cosine only for those); judge said no: {int((~j).sum())} of {len(j):,} judged. "
+                     f"Valid under the earlier rule (cosine for every length): {int(c3['valid_cosine_all'].sum()):,}; "
+                     f"judge only: {int(c3['valid_judge_only'].sum()):,}; main rule: {int(c3['valid'].sum()):,}.")
     for t in T4:
         c = checks[checks["transform"] == t]
         if len(c):

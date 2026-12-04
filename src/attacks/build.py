@@ -54,8 +54,8 @@ def load_tokenizers() -> tuple[dict, dict]:
     return toks, used
 
 
-def max_tokens(texts: list[str], toks: dict) -> np.ndarray:
-    counts = [np.array([len(x) for x in tok(texts, add_special_tokens=True)["input_ids"]]) for tok in toks.values()]
+def max_tokens(texts: list[str], toks: dict, special: bool = True) -> np.ndarray:
+    counts = [np.array([len(x) for x in tok(texts, add_special_tokens=special)["input_ids"]]) for tok in toks.values()]
     return np.max(counts, axis=0)
 
 

@@ -17,6 +17,8 @@ Optional input normalization (load_scorer(..., normalize="nonascii" | "full")), 
   3. TR39 confusable mapping (Unicode confusables.txt 16.0.0, git-ignored in data/raw/unicode/):
        "nonascii" maps only non-ASCII characters (default): plain ASCII text is left as is;
        "full"     the TR39 skeleton, which also rewrites ASCII (m -> rn, 1/I -> l, 0 -> O, quotes).
+     In both modes Latin Extended letters (U+00C0-U+024F, U+1E00-U+1EFF) are never mapped, so accented
+     text (Vietnamese d-stroke, letters with diacritics) keeps its letters; only Cf removal and NFKC touch it.
   It does not use (or invert) our own T1 homoglyph table. With normalization the model is unchanged but the
   threshold is re-calibrated: the 1%-FPR threshold on the normalized calibration pool.
 """
@@ -36,10 +38,12 @@ import pandas as pd
 from src.models.common import DEFAULT_OUT, REPO_ROOT, load_data, threshold_at_fpr
 
 MODELS = ["m1", "m2", "m3", "m4_protectai", "m4_promptguard"]
+AUG_MODELS = ["m1_aug", "m2_aug", "m3_aug"]              # augmentation-trained (defense); same code paths
 SPLIT, SEED = "split_random", 0
 CONFUSABLES = REPO_ROOT / "data" / "raw" / "unicode" / "confusables.txt"
 CONFUSABLES_URL = "https://www.unicode.org/Public/security/16.0.0/confusables.txt"
 NORMALIZE_MODES = ["nonascii", "full"]
+KEEP_LATIN = ((0x00C0, 0x024F), (0x1E00, 0x1EFF))       # Latin-1 Supplement letters, Latin Extended-A/B, Additional
 
 
 @lru_cache(maxsize=1)
@@ -57,14 +61,24 @@ def confusables() -> dict[str, str]:
     return table
 
 
+def latin_extended(c: str) -> bool:
+    o = ord(c)
+    return any(lo <= o <= hi for lo, hi in KEEP_LATIN)
+
+
 def normalize_text(text: str, mode: str = "nonascii") -> str:
     text = "".join(c for c in text if unicodedata.category(c) != "Cf")
     text = unicodedata.normalize("NFKC", text)
     conf = confusables()
-    if mode == "full":                                   # TR39 skeleton: NFD, map, NFD
-        text = unicodedata.normalize("NFD", text)
-        return unicodedata.normalize("NFD", "".join(conf.get(c, c) for c in text))
-    return "".join(c if c.isascii() else conf.get(c, c) for c in text)
+    if mode == "full":                                   # TR39 skeleton (NFD, map, NFD), Latin Extended kept whole
+        out = []
+        for c in text:
+            if latin_extended(c):
+                out.append(c)
+            else:
+                out.extend(conf.get(d, d) for d in unicodedata.normalize("NFD", c))
+        return unicodedata.normalize("NFD", "".join(out))
+    return "".join(c if c.isascii() or latin_extended(c) else conf.get(c, c) for c in text)
 
 
 def results_root(data_path: Path, out: str | Path | None = None) -> Path:
@@ -92,15 +106,15 @@ class Scorer:
     def score(self, texts: list[str]) -> np.ndarray:
         """Attack score for every text (higher = more likely attack)."""
         texts = [normalize_text(t, self.normalize) for t in texts] if self.normalize else list(texts)
-        if self.name in ("m1", "m2"):
+        if self.name[:2] in ("m1", "m2"):
             from src.models.m12_tfidf import score
             pipe = joblib.load(self.root / "models" / f"{self.name}_split_random.joblib")
             return np.asarray(score(pipe.named_steps["clf"], pipe.named_steps["tfidf"].transform(texts)), dtype=float)
 
-        if self.name == "m3":
+        if self.name[:2] == "m3":
             from transformers import AutoModelForSequenceClassification, AutoTokenizer
             from src.models.m3_finetune import Encoded, pick_device, predict
-            path = self.root / "models" / "m3"
+            path = self.root / "models" / self.name
             device = pick_device(self.device)
             model = AutoModelForSequenceClassification.from_pretrained(path).to(device)
             enc = Encoded(pd.DataFrame({"text": texts}), AutoTokenizer.from_pretrained(path), 512)

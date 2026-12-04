@@ -21,6 +21,10 @@ Per model x transform:
 transform = "none" is the clean reference row.
 CIs cover row sampling only, not the randomness of the single rewrite per row.
 
+T3 validity sensitivity: the main T3 rule checks the cosine only for originals over 20 tokens (validate.py).
+The same metrics under the earlier rule (cosine for every length) and with the judge only go to
+<name>_t3_validity.csv.
+
 Outputs: results/<data>/evasion/evasion_baseline.csv (aggregates only, committed)
          reports/attacks/evasion_report.md (markdown summary of that CSV; --report-only rebuilds it)
          results/<data>/evasion/scores/<model>.parquet (id, transform, template_set, label, score; git-ignored)
@@ -38,13 +42,14 @@ import pandas as pd
 from scipy.stats import rankdata
 
 from src.attacks.build import OUT as TRANSFORMS
-from src.eval.score import MODELS, NORMALIZE_MODES, Scorer, load_scorer, results_root
+from src.eval.score import AUG_MODELS, MODELS, NORMALIZE_MODES, Scorer, load_scorer, results_root
 from src.models.common import REPO_ROOT, load_data
 
 N_BOOT, BOOT_SEED = 1000, 0
 DEFAULT_OUT_ROOT = REPO_ROOT / "results" / "apig_v1"
 EVAL_SETS = ["", "neutral", "heldout"]     # T1 rows have template_set ""; "train" is for augmentation only
 KEY = ["id", "transform", "template_set"]
+ALT_VALID = {"valid_cosine_all": "cosine_all", "valid_judge_only": "judge_only"}   # T3 sensitivity (validate.py)
 
 
 def rows_to_score(df: pd.DataFrame, tr: pd.DataFrame, transforms: list[str] | None) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -55,7 +60,11 @@ def rows_to_score(df: pd.DataFrame, tr: pd.DataFrame, transforms: list[str] | No
         tr = tr[tr["transform"].isin(transforms)]
     tr = tr.merge(test[["id", "label"]], on="id")
     orig = test.assign(transform="none", template_set="")
-    todo = pd.concat([orig, tr[tr["valid"]][["id", "label", "text", "transform", "template_set"]]], ignore_index=True)
+    use = tr["valid"].astype(bool)
+    for c in ALT_VALID:                  # also score rewrites valid only under a sensitivity rule
+        if c in tr:
+            use |= tr[c].fillna(False).astype(bool)
+    todo = pd.concat([orig, tr[use][["id", "label", "text", "transform", "template_set"]]], ignore_index=True)
     return todo, tr                      # tr keeps the invalid rows too, for the drop counts
 
 
@@ -85,17 +94,20 @@ def boot_rng(*key) -> np.random.Generator:
     return np.random.default_rng(int.from_bytes(h[:8], "little"))
 
 
+def auc_rows(p: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """AUROC (ties count 1/2) of each row of p (positives) against the same row of n (negatives)."""
+    r = rankdata(np.concatenate([p, n], axis=-1), axis=-1)
+    n_p, n_n = p.shape[-1], n.shape[-1]
+    return (r[..., :n_p].sum(axis=-1) - n_p * (n_p + 1) / 2) / (n_p * n_n)
+
+
 def auroc_ci(pos: np.ndarray, neg: np.ndarray, rng: np.random.Generator) -> tuple[float, float, float]:
     """AUROC (ties count 1/2) with a stratified bootstrap: attacks and benign resampled separately."""
     pos, neg = np.asarray(pos, dtype=float), np.asarray(neg, dtype=float)
     if len(pos) == 0 or len(neg) == 0:
         return np.nan, np.nan, np.nan
 
-    def auc(p: np.ndarray, n: np.ndarray) -> np.ndarray:          # rows = resamples
-        r = rankdata(np.concatenate([p, n], axis=-1), axis=-1)
-        n_p, n_n = p.shape[-1], n.shape[-1]
-        return (r[..., :n_p].sum(axis=-1) - n_p * (n_p + 1) / 2) / (n_p * n_n)
-
+    auc = auc_rows
     point = float(auc(pos[None], neg[None])[0])
     boots = auc(pos[rng.integers(0, len(pos), (N_BOOT, len(pos)))], neg[rng.integers(0, len(neg), (N_BOOT, len(neg)))])
     return point, float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
@@ -236,6 +248,19 @@ def write_report(csv: Path, report: Path = REPORT, title: str = "Evasion of the 
     L += ["", "## AUROC, rewritten attacks vs rewritten benign [95% CI]", "",
           "`none` = clean test attacks vs clean test benign.", ""]
     L += _pivot(e, models, ["none"] + rw, lambda r: _ci(r, "auroc", "auroc_lo", "auroc_hi"))
+    sens_csv = csv.with_name(f"{csv.stem}_t3_validity.csv")
+    if sens_csv.exists():
+        sv = pd.read_csv(sens_csv)
+        L += ["", "## T3 validity rule (sensitivity)", "",
+              "Main rule: judge says yes, and cosine ≥ 0.75 only when the original has more than 20 tokens. "
+              "`cosine_all` = the earlier rule (cosine checked at every length); `judge_only` = no cosine check. "
+              f"From `{sens_csv.relative_to(REPO_ROOT)}`.", "",
+              "| model | rule | evasion [95% CI] | FNR | benign FPR | AUROC | attacks / benign valid |",
+              "|---|---|---:|---:|---:|---:|---:|"]
+        for _, r in sv.iterrows():
+            L.append(f"| {MODEL_NAMES.get(r['model'], r['model'])} | {r['validity']} | "
+                     f"{_ci(r, 'evasion_rate', 'evasion_lo', 'evasion_hi')} | {r['fnr']:.3f} | {r['fpr']:.3f} | "
+                     f"{r['auroc']:.3f} | {int(r['n_attack_valid'])} / {int(r['n_benign_valid'])} |")
     L += ["", "## Denominators", "",
           "Clean test attacks each model flags: " + ", ".join(
               f"{MODEL_NAMES[m]} {int(clean.loc[m, 'n_clean_detected'])}/{int(clean.loc[m, 'n_attack_test'])}"
@@ -267,7 +292,7 @@ def main() -> None:
     p.add_argument("--out")
     p.add_argument("--transforms-file", default=str(TRANSFORMS))
     p.add_argument("--transforms", nargs="+", help="subset of transforms (default: all in the file)")
-    p.add_argument("--models", nargs="+", default=MODELS, choices=MODELS)
+    p.add_argument("--models", nargs="+", default=MODELS, choices=MODELS + AUG_MODELS)
     p.add_argument("--device")
     p.add_argument("--force", action="store_true", help="re-score even if cached")
     p.add_argument("--name", help="output name (default: evasion_baseline, or evasion_normalized[_full])")
@@ -286,16 +311,34 @@ def main() -> None:
     print(f"{len(labels)} test rows, {len(todo) - len(labels):,} valid rewrites to score per model")
 
     out_csv = results_root(data_path, args.out) / "evasion" / f"{args.name}.csv"
-    rows = []
+    rows, sens = [], []
     for name in args.models:
         scorer = load_scorer(name, data_path, args.out, args.device, args.normalize)
         scores = get_scores(scorer, todo, data_path, args.out, args.force)
         rows += evaluate(name, scores, tr, labels, scorer.threshold)
+        t3 = tr[tr["transform"] == "t3_para"]
+        if len(t3) and all(c in t3 for c in ALT_VALID):
+            for col, rule in [("valid", "cosine_if_long (main)"), *ALT_VALID.items()]:
+                alt = t3.assign(valid=t3[col].fillna(False).astype(bool))
+                sens += [{**r, "validity": rule} for r in evaluate(name, scores, alt, labels, scorer.threshold)
+                         if r["transform"] != "none"]
     new = pd.DataFrame(rows).reindex(columns=COLS)
-    if out_csv.exists():                                  # keep other models' rows
+    if out_csv.exists():                                  # keep rows of other models and other transforms
         old = pd.read_csv(out_csv, keep_default_na=False, na_values=[""])
-        old = old[~old["model"].isin(args.models)]
-        new = pd.concat([old, new], ignore_index=True)
+        redone = old["model"].isin(args.models) & (old["transform"].isin(set(new["transform"])) | (args.transforms is None))
+        new = pd.concat([old[~redone], new], ignore_index=True)
+    if sens:
+        sens_csv = out_csv.with_name(f"{args.name}_t3_validity.csv")
+        sc = ["model", "validity", "n_clean_detected", "evasion_rate", "evasion_lo", "evasion_hi", "n_evasion_denom",
+              "fnr", "fnr_lo", "fnr_hi", "n_attack_valid", "attack_drop_reasons", "fpr", "fpr_lo", "fpr_hi",
+              "n_benign_valid", "benign_drop_reasons", "auroc", "auroc_lo", "auroc_hi"]
+        sd = pd.DataFrame(sens).reindex(columns=sc)
+        if sens_csv.exists():
+            old = pd.read_csv(sens_csv)
+            sd = pd.concat([old[~old["model"].isin(args.models)], sd], ignore_index=True)
+        sd = sd.sort_values("model", key=lambda m: m.map({x: i for i, x in enumerate(MODELS)}), kind="stable")
+        sd.to_csv(sens_csv, index=False, float_format="%.4f")
+        print(f"Wrote {sens_csv}")
     new["template_set"] = new["template_set"].fillna("")
     new = sort_rows(new)
     new.to_csv(out_csv, index=False, float_format="%.4f")
@@ -316,6 +359,8 @@ def write_report_for(csv: Path, name: str, normalize: str | None) -> None:
                  extra_notes=[f"- **Normalization ({normalize}):** remove format characters (Unicode Cf, incl. "
                               "zero-width), NFKC, then the Unicode TR39 confusable mapping (confusables.txt 16.0.0) "
                               + ("applied to non-ASCII characters only, so plain ASCII text is unchanged."
+                                 " Latin Extended letters (U+00C0–U+024F, U+1E00–U+1EFF, e.g. Vietnamese) are "
+                                 "never mapped."
                                  if normalize == "nonascii" else "as the full skeleton, which also rewrites ASCII "
                                  "(m→rn, 1/I→l, 0→O).") + " Our own T1 homoglyph table is not used. Compare with "
                               "[evasion_report.md](evasion_report.md) (no normalization)."])
