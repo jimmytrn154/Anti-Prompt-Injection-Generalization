@@ -20,7 +20,7 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | C3 | M4 ProtectAI + Prompt Guard (reference) | Kien | ✅ | Prompt Guard uses P(JAILBREAK); the merged score is kept for the report |
 | C4 | M1 coefficient analysis | Sangah | ✅ | 84,035 word/char features analyzed; four coefficient figures and NotInject FP attribution. `results/apig_v1/coefficient_analysis/` |
 | C5 | Integrated Gradients on M3 | Kien | ⏳ | Use `results/apig_v1/models/m3/` (split_random, seed 0) |
-| D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ⏳ | All prediction files are now in `results/apig_v1/preds/` |
+| D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ✅ | `python -m src.eval.shared_eval` → [reports/models/shared_eval.md](reports/models/shared_eval.md), `results/apig_v1/shared_eval/*.csv`, `figures/fig_{e,f,g}_*.png`. Recomputes all 88 runs from `preds/` (max diff to `metrics/*.csv` 3e-8) |
 | D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | ✅ | T1/T2 on all 5,128 main rows; T3/T4 generated and validated on all 5,128 main rows (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. Spot-check CSV (git-ignored) to Sangah (ko) and Chuong/Kien (vi) |
 | D3 | Evasion rate per transform × model (on split_random models) | Chuong | ✅ | T1–T4 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` (+ `evasion_normalized.csv`) |
 | D4 | Defense: retrain M1–M3 with T1–T4 augmentation | Chuong + Kien | ✅ | `--augment` in `m12_tfidf.py`/`m3_finetune.py` (training rows only, leakage asserts). M1/M2 and M3 (seeds 0–2) done on split_random + loso_S1–S3 → `results/apig_v1/evasion/evasion_defense.csv`, `defense_splits.csv`; leave-one-out (M1/M2) |
@@ -46,7 +46,7 @@ Integrity check (2026-12-03): every M3 and M4 prediction file reproduces its row
 
 ## 3. Results snapshot
 
-Test FNR at the shared operating point (1% FPR on the calibration pool). M3 = mean of 3 seeds; all other models one run. **No CIs yet (D1)**, so treat small differences as noise. Source: `results/apig_v1/summary.csv`.
+Test FNR at the shared operating point (1% FPR on the calibration pool). M3 = mean of 3 seeds; all other models one run. Source: `results/apig_v1/summary.csv`. 95% bootstrap CIs for every cell (M3: range over seeds), paired differences between models, cost sweep and attribute tables: [reports/models/shared_eval.md](reports/models/shared_eval.md) (D1).
 
 **M3 is not deterministic.** It was trained on Apple MPS, where re-training with the same seed gives a different model (re-runs of seed 0 on 2026-12-04: split_random FNR 0.021 both, loso_S2 0.169 saved vs 0.205 re-run, loso_S1 NotInject FPR 0.205 vs 0.309). Any bootstrap CI computed for one M3 model covers row sampling only, not this training variance, so report M3 as the mean and the range over its 3 seeds (ranges per split in [reports/attacks/m3_seed_spread.md](reports/attacks/m3_seed_spread.md)).
 
@@ -67,9 +67,11 @@ Test FNR at the shared operating point (1% FPR on the calibration pool). M3 = me
 
 M4 is a reference only (its training data may overlap with our sources).
 
-**Early observations (to confirm with CIs):**
-- RQ1: every trained model loses most on unseen S1/S2 and on held-out deepset; S3 and Gandalf transfer well.
-- RQ3: across splits, NotInject FPR is 8–23% for M1/M2 but 15–53% for M3, so the fine-tuned model over-blocks most.
+**Observations, checked with CIs (D1, [shared_eval.md](reports/models/shared_eval.md)):**
+- RQ1: every trained model loses most on unseen S1/S2 and on held-out deepset; S3 and Gandalf transfer well. M3's lower FNR than M1 on loso_S1/S2, lodo_jailbreak and lodo_tensortrust holds for every seed (paired Δ FNR −0.07 to −0.18, CIs exclude 0); on lodo_deepset it does not (seed 0 −0.08, seeds 1–2 +0.03/+0.04, n.s.). M2 vs M1 differs only on wsloso_S1 (−0.23).
+- RQ3: across splits, NotInject FPR is 8–23% for M1/M2 but 15–53% for M3. **Most of M3's excess comes from the 80 Chinese NotInject rows** (category Multilingual): the split_random M3 models flag 100% of them, while M1/M2 flag 0% on every split. Our training data has no Chinese, so M3's behaviour there is arbitrary and varies between runs (0–100% across the 33 runs; e.g. loso_S1 0.21/0/0, lodo_tensortrust 0/0/0). On the 253 English NotInject rows, M3 (0.13–0.40 over runs, mean 0.25) is close to M1/M2 (0.11–0.30, mean 0.23). Report RQ3 per language, not only overall. Technique Queries is the hardest category for every model (split_random: M1 0.47, M3 0.64, ProtectAI 0.60).
+- Cost sweep (threshold fixed at 1% FPR, c·FNR + FPR, c = 1–50): the cheapest model is the same at every c on split_random and loso_S1–S3 ( M3 on split_random, ProtectAI on loso_S1/S3, Prompt Guard on loso_S2), because the test FPRs are all ~1% and FNR dominates.
+- Attributes (loso pooled, each attack scored by the model that never saw its strategy): German attacks (n=60) are missed most (M1 0.58, M3 0.44); `und` (n=143) M1 0.37 vs M3 0.16.
 - Word + char n-grams vs. word-only: random-split FNR halves (M1 0.06 → 0.03), but M1 `wsloso_S1` gets worse (0.32 → 0.53).
 
 ### Evasion, T1–T4 (RQ2)
@@ -126,7 +128,8 @@ Retrained with one random valid rewrite per training attack and as many benign r
 |---|---|
 | Automatic labels matched the human-consensus label on only 54% of the 254 rows both annotators agreed on (LLM labels: 52%); 2,329 of 2,564 attack labels come from the LLM. Confirm whether labels were revised after the Dec 1 report, or report this as a limitation | ⚠️ |
 | `wsloso_S2` has only 15 test attacks; report it with a CI or as indicative only | ⚠️ |
-| M3 `lodo_jailbreak` test FPR is 0.30 against the 1% calibration target; check before it goes on a slide | ⚠️ |
+| M3 `lodo_jailbreak` test FPR is 0.30 against the 1% calibration target; check before it goes on a slide | ⚠️ D1: holds for all 3 seeds (0.24–0.38); M1/M2 0.03 |
+| M3 NotInject FPR depends on 80 Chinese rows it flags at 0–100% depending on the run (no Chinese in training) | Finding to report (D1); split RQ3 by language |
 | Test FPR exceeds 1% on some splits (e.g. `lodo_jailbreak` ≈3% for M1/M2): the calibration pool is ordinary Dolly/Alpaca text, so the threshold doesn't transfer to every benign source | Finding to report |
 | Agreement κ is low for `obfuscated` (0.35) and `ambiguous` (0.14); per-obfuscation results are weak | Limitation to report |
 | Only the split_random seed-0 M3 model was saved, so evasion on M3 uses that model | Decided |
@@ -139,6 +142,8 @@ Retrained with one random valid rewrite per training attack and as many benign r
 ## 5. Log
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
+
+- **2026-12-04, Chuong (with Claude Code):** D1 shared evaluation (`src/eval/shared_eval.py`): bootstrap 95% CIs (FNR, FPR, NotInject FPR, AUROC, 10:1 cost) for 6 models × 11 splits (M3 × 3 seeds), threshold fixed per run; paired Δ vs M1; cost sweep 1:1–50:1 at the fixed threshold; FNR by attack attribute (split_random, loso pooled, lodo pooled), benign FPR by attribute, NotInject FPR by category and language. Recomputed metrics match `metrics/*.csv` for all 88 runs. Outputs: `results/apig_v1/shared_eval/`, `reports/models/shared_eval.md`, `figures/fig_e_roc_det.png`, `fig_f_cost_sweep.png`, `fig_g_attributes.png`.
 
 - **2026-12-04, Chuong (with Claude Code):** M3 `_aug` seeds 1–2 and baseline re-runs of seeds 1–2 on loso_S1–S3 (`results/rerun/`); `seed_spread.py` now covers all 4 splits and clean metrics (`m3_seed_spread.csv`, `m3_clean_spread.csv`). Notes on M3 non-determinism in every evasion/defense report and in §3 (RQ1). `evasion_aug.csv` / `evasion_aug_normalized.csv` (aug and leave-one-out models with CIs). Step 6 figures (`src/eval/figures.py`). EVASION_PLAN.md status and changes updated.
 - **2026-12-04, Chuong (with Claude Code):** M3 `--augment` seeds 1–2 on split_random (3.7 min each) and baseline M3 re-runs of seeds 1–2 (`results/rerun/`); `src/eval/seed_spread.py` → `results/apig_v1/evasion/m3_seed_spread.csv`.
