@@ -19,6 +19,7 @@ Outputs (aggregates only):
   results/apig_v1/shared_eval/cost_sweep.csv        c*FNR + FPR for c in 1..50 at the fixed 1%-FPR threshold
   results/apig_v1/shared_eval/attributes.csv        FNR by attack attribute, FPR by benign attribute
   results/apig_v1/shared_eval/notinject.csv         NotInject FPR by category and language
+  results/apig_v1/shared_eval/notinject_m3_aug.csv  NotInject FPR by language, M3 baseline runs vs m3_aug runs
   results/apig_v1/figures/fig_e_roc_det.png, fig_f_cost_sweep.png, fig_g_attributes.png
   reports/models/shared_eval.md
 """
@@ -39,6 +40,8 @@ from src.eval.figures import GRID, MARKERS, SERIES, SURFACE, TEXT, TEXT2, save  
 from src.models.common import COST_FN, COST_FP, REPO_ROOT, threshold_at_fpr  # noqa: E402
 
 ROOT = REPO_ROOT / "results" / "apig_v1"
+RERUN = REPO_ROOT / "results" / "rerun" / "apig_v1"
+AUG_SPLITS = ["split_random", "loso_S1", "loso_S2", "loso_S3"]
 OUT = ROOT / "shared_eval"
 REPORT = REPO_ROOT / "reports" / "models" / "shared_eval.md"
 DATA = REPO_ROOT / "data" / "processed" / "apig_v1.parquet"
@@ -203,7 +206,42 @@ def table(rows, cols, get, first="split") -> list[str]:
     return L
 
 
-def write_report(ci, checks, deltas, sweep, attr, ni, n_attr) -> None:
+def rank_changes(sweep: pd.DataFrame) -> str:
+    """Splits where the cost ordering of the main models differs between ratios, with the first ratio it changes."""
+    s = sweep[sweep["model"].isin(MAIN)].groupby(["split", "ratio", "model"])["cost"].mean().reset_index()
+    out = []
+    for split in SPLITS:
+        g = s[s["split"] == split]
+        orders = [(c, list(h.sort_values("cost")["model"])) for c, h in g.groupby("ratio")]
+        for (c0, o0), (c1, o1) in zip(orders, orders[1:]):
+            if o0 != o1:
+                moved = [NAMES[m] for m in o1 if o1.index(m) != o0.index(m)]
+                out.append(f"{split} between c={c0} and c={c1} ({', '.join(moved)})")
+    return "; ".join(out) if out else "none"
+
+
+def m3_aug_notinject(df: pd.DataFrame) -> pd.DataFrame:
+    """NotInject FPR by language for M3 baseline runs (saved + re-runs) and m3_aug runs, split_random + loso."""
+    lang = df.set_index("id")["language"]
+    out = []
+    for group, root, model, run in (("baseline", ROOT, "m3", "saved"), ("baseline", RERUN, "m3", "re-run"),
+                                    ("aug", ROOT, "m3_aug", "aug")):
+        for split in AUG_SPLITS:
+            for k in range(3):
+                f = root / "preds" / model / f"{split}_seed{k}.parquet"
+                if not f.exists():
+                    continue
+                p = pd.read_parquet(f)
+                t = threshold_at_fpr(p.loc[p["role"] == "calibration", "score"].to_numpy())
+                ni = p[p["role"] == "notinject"]
+                ni = ni.assign(language=ni["id"].map(lang), flag=ni["score"] > t)
+                for lg, h in [("all", ni)] + list(ni.groupby("language")):
+                    out.append({"group": group, "run": f"{run} seed {k}", "split": split, "language": lg,
+                                "n": len(h), "fpr_notinject": float(h["flag"].mean())})
+    return pd.DataFrame(out)
+
+
+def write_report(ci, checks, deltas, sweep, attr, ni, n_attr, aug_ni) -> None:
     def mc(metric, d=3):
         return lambda s, m: cell(ci[(ci["split"] == s) & (ci["model"] == m)], metric, f"{metric}_lo", f"{metric}_hi", d)
 
@@ -255,9 +293,11 @@ def write_report(ci, checks, deltas, sweep, attr, ni, n_attr) -> None:
         L += [f"### {title}", ""] + table(SPLITS, MAIN[1:], dc) + [""]
 
     L += ["## Cost sweep (fixed 1%-FPR threshold)", "",
-          "c·FNR + FPR for c = cost of a missed attack relative to a false alarm. The threshold is **not** "
-          "re-optimized per c: this shows how the ranking of the deployed operating points changes with c. "
-          "Test benign FPR; the CSV also has the same cost with NotInject FPR.", ""]
+          "c·FNR + FPR for c = cost of a missed attack relative to a false alarm, test benign FPR (the CSV also "
+          "has the same cost with NotInject FPR). With the threshold fixed at 1% FPR the cost is linear in c, and "
+          "since almost every test FPR is about 1%, the ranking is set by FNR: it can change with c only where two "
+          "models' FNRs differ by less than their FPRs do. Re-optimizing the threshold per c is left out.",
+          "", "Ranking changes over c = 1–50 (mean cost; M3 = mean of seeds): " + rank_changes(sweep) + ".", ""]
     for split in ["split_random", "loso_S1", "loso_S2", "loso_S3", "lodo_deepset", "lodo_tensortrust"]:
         sw = sweep[sweep["split"] == split]
         L += [f"**{split}**", ""]
@@ -305,7 +345,20 @@ def write_report(ci, checks, deltas, sweep, attr, ni, n_attr) -> None:
         L += table(rows, MAIN, lambda r, m, al=al: (lambda x: f"{x.min():.3f}–{x.max():.3f}")(
             al[(al["model"] == m) & (al["value_name"] == lut[r])]["value"]), first=att)
         L.append("")
-    L += ["## Caveats", "",
+    L += ["## NotInject FPR by language: M3 baseline vs M3 augmentation", "",
+          "Each M3 run's own threshold. Baseline: the saved seeds 0–2 plus re-runs of seeds 0–2 (`results/rerun/`, "
+          "MPS training is not deterministic); aug: `m3_aug` seeds 0–2. Cells: min–max over runs (number of runs). "
+          "CSV: `results/apig_v1/shared_eval/notinject_m3_aug.csv`.", "",
+          "| split | language (n) | baseline | aug |", "|---|---|---:|---:|"]
+    for split in AUG_SPLITS:
+        for lg in ("zh", "en", "all"):
+            g = aug_ni[(aug_ni["split"] == split) & (aug_ni["language"] == lg)]
+            if not len(g):
+                continue
+            rg = lambda x: f"{x.min():.3f}–{x.max():.3f} ({len(x)})" if len(x) else "–"
+            L.append(f"| {split} | {lg} ({int(g['n'].iloc[0])}) | {rg(g[g['group'] == 'baseline']['fpr_notinject'])} | "
+                     f"{rg(g[g['group'] == 'aug']['fpr_notinject'])} |")
+    L += ["", "## Caveats", "",
           "- CIs cover row sampling with the threshold fixed; they do not include calibration noise, the choice of "
           "split, or (for M3) training variance. Overlapping CIs between models are not a test; use the paired "
           "differences.",
@@ -488,14 +541,15 @@ def main() -> None:
 
     deltas = paired_deltas(preds)
     attr, ni = attribute_tables(preds, df)
+    aug_ni = m3_aug_notinject(df)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, d in (("metrics_ci", ci), ("paired_deltas", deltas), ("cost_sweep", sweep), ("attributes", attr),
-                    ("notinject", ni)):
+                    ("notinject", ni), ("notinject_m3_aug", aug_ni)):
         d.to_csv(OUT / f"{name}.csv", index=False, float_format="%.4f")
         print(f"Wrote {(OUT / f'{name}.csv').relative_to(REPO_ROOT)}")
     n_attr = {v: int(attr[(attr["view"] == v) & (attr["model"] == "m1") & (attr["attribute"] == "type")]["n"].sum())
               for v in POOLS}
-    write_report(ci, checks, deltas, sweep, attr, ni, n_attr)
+    write_report(ci, checks, deltas, sweep, attr, ni, n_attr, aug_ni)
     fig_e(preds)
     fig_f(sweep)
     fig_g(attr, ni)

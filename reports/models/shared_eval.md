@@ -1,6 +1,6 @@
 # D1 shared evaluation: CIs, ROC/DET, cost sweep, attribute and NotInject-category tables
 
-Generated 2026-12-04 23:47 by `python -m src.eval.shared_eval` from the prediction files in `results/apig_v1/preds/`. Aggregate numbers only. CSVs: `results/apig_v1/shared_eval/`; figures: `results/apig_v1/figures/fig_e_roc_det.png`, `fig_f_cost_sweep.png`, `fig_g_attributes.png`.
+Generated 2026-12-05 00:03 by `python -m src.eval.shared_eval` from the prediction files in `results/apig_v1/preds/`. Aggregate numbers only. CSVs: `results/apig_v1/shared_eval/`; figures: `results/apig_v1/figures/fig_e_roc_det.png`, `fig_f_cost_sweep.png`, `fig_g_attributes.png`.
 
 ## Setup
 
@@ -160,7 +160,9 @@ Test set sizes (attacks / benign): split_random 385/384, loso_S1 1555/384, loso_
 
 ## Cost sweep (fixed 1%-FPR threshold)
 
-c·FNR + FPR for c = cost of a missed attack relative to a false alarm. The threshold is **not** re-optimized per c: this shows how the ranking of the deployed operating points changes with c. Test benign FPR; the CSV also has the same cost with NotInject FPR.
+c·FNR + FPR for c = cost of a missed attack relative to a false alarm, test benign FPR (the CSV also has the same cost with NotInject FPR). With the threshold fixed at 1% FPR the cost is linear in c, and since almost every test FPR is about 1%, the ranking is set by FNR: it can change with c only where two models' FNRs differ by less than their FPRs do. Re-optimizing the threshold per c is left out.
+
+Ranking changes over c = 1–50 (mean cost; M3 = mean of seeds): split_random between c=2 and c=5 (M2 TF-IDF+SVM, M1 TF-IDF+LR); lodo_deepset between c=2 and c=5 (M2 TF-IDF+SVM, M3 DistilBERT); lodo_gandalf between c=1 and c=2 (M1 TF-IDF+LR, M2 TF-IDF+SVM); lodo_gandalf between c=2 and c=5 (M4 ProtectAI, M4 Prompt Guard); lodo_jailbreak between c=1 and c=2 (M3 DistilBERT, M1 TF-IDF+LR); lodo_jailbreak between c=2 and c=5 (M3 DistilBERT, M4 ProtectAI, M2 TF-IDF+SVM).
 
 **split_random**
 
@@ -364,6 +366,25 @@ Range over splits:
 | ru (n=2) | 0.000–0.500 | 0.000–0.000 | 0.000–1.000 | 0.500–0.500 | 0.000–0.000 |
 | und (n=1) | 0.000–0.000 | 0.000–0.000 | 0.000–1.000 | 1.000–1.000 | 0.000–0.000 |
 | zh (n=80) | 0.000–0.000 | 0.000–0.000 | 0.000–1.000 | 0.775–0.775 | 0.150–0.150 |
+
+## NotInject FPR by language: M3 baseline vs M3 augmentation
+
+Each M3 run's own threshold. Baseline: the saved seeds 0–2 plus re-runs of seeds 0–2 (`results/rerun/`, MPS training is not deterministic); aug: `m3_aug` seeds 0–2. Cells: min–max over runs (number of runs). CSV: `results/apig_v1/shared_eval/notinject_m3_aug.csv`.
+
+| split | language (n) | baseline | aug |
+|---|---|---:|---:|
+| split_random | zh (80) | 1.000–1.000 (6) | 0.013–0.325 (3) |
+| split_random | en (253) | 0.281–0.328 (6) | 0.336–0.415 (3) |
+| split_random | all (337) | 0.457–0.493 (6) | 0.261–0.335 (3) |
+| loso_S1 | zh (80) | 0.000–0.675 (6) | 0.400–1.000 (3) |
+| loso_S1 | en (253) | 0.123–0.202 (6) | 0.174–0.233 (3) |
+| loso_S1 | all (337) | 0.092–0.309 (6) | 0.243–0.418 (3) |
+| loso_S2 | zh (80) | 0.838–1.000 (6) | 0.013–1.000 (3) |
+| loso_S2 | en (253) | 0.261–0.300 (6) | 0.233–0.332 (3) |
+| loso_S2 | all (337) | 0.407–0.472 (6) | 0.181–0.499 (3) |
+| loso_S3 | zh (80) | 0.713–1.000 (6) | 0.025–0.988 (3) |
+| loso_S3 | en (253) | 0.190–0.399 (6) | 0.340–0.364 (3) |
+| loso_S3 | all (337) | 0.320–0.549 (6) | 0.264–0.507 (3) |
 
 ## Caveats
 

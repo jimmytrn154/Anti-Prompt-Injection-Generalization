@@ -102,7 +102,7 @@ def write_report(res: pd.DataFrame, chk: pd.DataFrame, csv) -> None:
          f"`{csv.relative_to(REPO_ROOT)}`. Aggregate numbers only.", "",
          "- For each split, the baseline and the `_aug` model trained on that split score the valid rewrites of that "
          "split's test rows. Thresholds: each model's own 1%-FPR threshold for that split. loso test sets hold "
-         "attacks from a source (strategy family) never seen in training; the rewrites of those attacks were "
+         "attacks from a strategy family never seen in training; the rewrites of those attacks were "
          "never used for augmentation.",
          "- Cells: baseline → `aug` (Δ); **bold** Δ = 95% paired-bootstrap CI excludes 0. Full CIs, FNR and FPR "
          "in the CSV.",
