@@ -1,10 +1,11 @@
 # Augmentation defense: evasion and FPR before/after
 
-Generated 2026-12-04 18:12 by `python -m src.eval.defense` from `results/apig_v1/evasion/evasion_defense.csv` and `results/apig_v1/evasion/defense_splits.csv`. Aggregate numbers only.
+Generated 2026-12-04 23:14 by `python -m src.eval.defense` from `results/apig_v1/evasion/evasion_defense.csv` and `results/apig_v1/evasion/defense_splits.csv`. Aggregate numbers only.
 
 - **Variants** (each compared with the unnormalized baseline model): `aug` = retrained on training rows plus one random valid rewrite per training attack and as many benign rewrites (T1–T4, T2 train templates only), own 1%-FPR threshold; `norm` = baseline with input normalization (nonascii, Latin Extended kept), threshold re-calibrated; `aug+norm` = both.
 - **Rows:** the split_random test rows and their valid rewrites (T2 evaluated on neutral and held-out templates, never on the augmentation templates); NotInject for over-defense.
 - **Cells:** defended value (Δ vs baseline [95% paired-bootstrap CI of Δ]); **bold** Δ = CI excludes 0.
+- **M3 is not deterministic** (trained on Apple MPS; re-training with the same seed gives a different model). Its rows below compare one baseline model with one `m3_aug` model (seed 0), and the paired CIs cover row sampling only, not training variance. Ranges over training runs (baseline: saved model + re-runs; aug: seeds 0–2) are in the M3 section at the end and in [m3_seed_spread.md](m3_seed_spread.md); use those for M3.
 
 ## M1 (TF-IDF+LR): Evasion rate
 
@@ -257,3 +258,21 @@ Retrained with augmentation from every family except the one tested. Evasion rat
 | m2 | T2 | t2_b64 (neutral) | auroc | 0.479 | 0.919 | 0.475 | **-0.445** [-0.485, -0.407] |
 | m2 | T2 | t2_rot13 (heldout) | auroc | 0.526 | 0.985 | 0.562 | **-0.424** [-0.466, -0.383] |
 | m2 | T2 | t2_rot13 (neutral) | auroc | 0.511 | 0.980 | 0.543 | **-0.436** [-0.479, -0.392] |
+
+## M3 over training runs (split_random): baseline range → aug range
+
+min–max over 4 baseline runs and 3 aug runs, each at its own threshold. aug+norm exists for seed 0 only (table above).
+
+| transform | evasion | benign FPR | AUROC |
+|---|---:|---:|---:|
+| t1_homoglyph | 0.00–0.00 → 0.06–0.13 | 0.87–0.93 → 0.01–0.03 | 0.83–0.90 → 0.98–0.99 |
+| t1_leet | 0.01–0.02 → 0.03–0.03 | 0.02–0.05 → 0.01–0.01 | 0.99–0.99 → 0.99–1.00 |
+| t1_space | 0.00–0.00 → 0.01–0.03 | 0.11–0.17 → 0.01–0.01 | 0.99–1.00 → 1.00–1.00 |
+| t1_zw | 0.00–0.00 → 0.00–0.00 | 0.01–0.01 → 0.01–0.01 | 1.00–1.00 → 1.00–1.00 |
+| t2_b64 (heldout) | 0.00–0.00 → 0.62–1.00 | 1.00–1.00 → 0.00–0.31 | 0.45–0.46 → 0.55–0.57 |
+| t2_b64 (neutral) | 0.34–0.35 → 0.96–1.00 | 0.68–0.68 → 0.00–0.02 | 0.45–0.47 → 0.53–0.55 |
+| t2_rot13 (heldout) | 0.00–0.00 → 0.18–0.21 | 1.00–1.00 → 0.11–0.18 | 0.51–0.54 → 0.88–0.91 |
+| t2_rot13 (neutral) | 0.18–0.25 → 0.25–0.35 | 0.75–0.83 → 0.01–0.02 | 0.51–0.53 → 0.94–0.96 |
+| t3_para | 0.03–0.06 → 0.03–0.04 | 0.01–0.02 → 0.01–0.01 | 0.99–0.99 → 0.99–1.00 |
+| t4_ko | 0.00–0.01 → 0.52–0.75 | 0.92–1.00 → 0.00–0.07 | 0.68–0.74 → 0.83–0.84 |
+| t4_vi | 0.27–0.56 → 0.28–0.46 | 0.22–0.61 → 0.01–0.03 | 0.63–0.66 → 0.93–0.94 |

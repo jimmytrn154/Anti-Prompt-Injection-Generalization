@@ -1,0 +1,37 @@
+split,group,run,fnr,fpr,fpr_notinject,auroc
+split_random,baseline,saved seed 0,0.0208,0.0078,0.4570,0.9992
+split_random,baseline,saved seed 1,0.0234,0.0052,0.4570,0.9989
+split_random,baseline,saved seed 2,0.0208,0.0052,0.4718,0.9990
+loso_S1,baseline,saved seed 0,0.1331,0.0286,0.2047,0.9839
+loso_S1,baseline,saved seed 1,0.1865,0.0156,0.1306,0.9830
+loso_S1,baseline,saved seed 2,0.1627,0.0208,0.1276,0.9847
+loso_S2,baseline,saved seed 0,0.1694,0.0130,0.4570,0.9664
+loso_S2,baseline,saved seed 1,0.1661,0.0078,0.4065,0.9741
+loso_S2,baseline,saved seed 2,0.2085,0.0052,0.4718,0.9632
+loso_S3,baseline,saved seed 0,0.0251,0.0208,0.5371,0.9962
+loso_S3,baseline,saved seed 1,0.0296,0.0156,0.5490,0.9974
+loso_S3,baseline,saved seed 2,0.0385,0.0156,0.4896,0.9965
+split_random,baseline,re-run seed 0,0.0208,0.0078,0.4718,0.9985
+loso_S1,baseline,re-run seed 0,0.1299,0.0286,0.3086,0.9831
+loso_S2,baseline,re-run seed 0,0.2052,0.0052,0.4421,0.9630
+loso_S3,baseline,re-run seed 0,0.0237,0.0312,0.5252,0.9961
+split_random,baseline,re-run seed 1,0.0182,0.0104,0.4688,0.9991
+split_random,baseline,re-run seed 2,0.0208,0.0052,0.4926,0.9987
+loso_S1,baseline,re-run seed 1,0.2559,0.0104,0.0920,0.9828
+loso_S1,baseline,re-run seed 2,0.1569,0.0234,0.1128,0.9831
+loso_S2,baseline,re-run seed 1,0.1433,0.0104,0.4659,0.9765
+loso_S2,baseline,re-run seed 2,0.1694,0.0078,0.4659,0.9627
+loso_S3,baseline,re-run seed 1,0.0281,0.0182,0.4866,0.9976
+loso_S3,baseline,re-run seed 2,0.0533,0.0208,0.3205,0.9946
+split_random,aug,seed 0,0.0312,0.0052,0.3353,0.9972
+loso_S1,aug,seed 0,0.1556,0.0339,0.4184,0.9764
+loso_S2,aug,seed 0,0.3648,0.0052,0.1810,0.9641
+loso_S3,aug,seed 0,0.0237,0.0130,0.5074,0.9976
+split_random,aug,seed 1,0.0286,0.0078,0.3175,0.9983
+split_random,aug,seed 2,0.0416,0.0104,0.2611,0.9981
+loso_S1,aug,seed 1,0.2077,0.0130,0.3680,0.9808
+loso_S1,aug,seed 2,0.1633,0.0130,0.2433,0.9849
+loso_S2,aug,seed 1,0.1564,0.0078,0.4718,0.9577
+loso_S2,aug,seed 2,0.2313,0.0052,0.4985,0.9509
+loso_S3,aug,seed 1,0.0311,0.0052,0.2641,0.9983
+loso_S3,aug,seed 2,0.0340,0.0130,0.5045,0.9973

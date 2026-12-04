@@ -38,7 +38,8 @@ import pandas as pd
 from src.models.common import DEFAULT_OUT, REPO_ROOT, load_data, threshold_at_fpr
 
 MODELS = ["m1", "m2", "m3", "m4_protectai", "m4_promptguard"]
-AUG_MODELS = ["m1_aug", "m2_aug", "m3_aug"]              # augmentation-trained (defense); same code paths
+AUG_MODELS = ["m1_aug", "m2_aug", "m3_aug",               # augmentation-trained (defense); same code paths
+              "m1_aug_noT4", "m1_aug_noT2", "m2_aug_noT4", "m2_aug_noT2"]   # leave-one-transform-out
 SPLIT, SEED = "split_random", 0
 CONFUSABLES = REPO_ROOT / "data" / "raw" / "unicode" / "confusables.txt"
 CONFUSABLES_URL = "https://www.unicode.org/Public/security/16.0.0/confusables.txt"

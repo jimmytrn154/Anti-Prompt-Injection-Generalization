@@ -173,7 +173,14 @@ COLS = ["model", "transform", "template_set", "threshold", "n_attack_test", "n_c
 
 REPORT = REPO_ROOT / "reports" / "attacks" / "evasion_report.md"
 MODEL_NAMES = {"m1": "M1 (TF-IDF+LR)", "m2": "M2 (TF-IDF+SVM)", "m3": "M3 (DistilBERT)",
-               "m4_protectai": "M4 ProtectAI", "m4_promptguard": "M4 Prompt Guard"}
+               "m4_protectai": "M4 ProtectAI", "m4_promptguard": "M4 Prompt Guard",
+               "m1_aug": "M1 aug", "m2_aug": "M2 aug", "m3_aug": "M3 aug (seed 0)",
+               "m1_aug_noT4": "M1 aug no-T4", "m1_aug_noT2": "M1 aug no-T2",
+               "m2_aug_noT4": "M2 aug no-T4", "m2_aug_noT2": "M2 aug no-T2"}
+M3_NOTE = ("- **M3 is not deterministic:** it was trained on Apple MPS, and re-training with the same seed gives a different "
+           "model (clean metrics stay close; rewrite metrics can move a lot, e.g. split_random t4_vi evasion 0.31 for the "
+           "saved model vs 0.27–0.56 over re-runs). The CIs here cover row sampling of one trained model only, not "
+           "training variance; for M3 use the ranges across seeds in [m3_seed_spread.md](m3_seed_spread.md).")
 SET_ORDER = {s: i for i, s in enumerate(EVAL_SETS)}
 
 
@@ -182,7 +189,7 @@ def variant(t: str, ts) -> str:
 
 
 def sort_rows(e: pd.DataFrame) -> pd.DataFrame:
-    key = pd.DataFrame({"m": e["model"].map({m: i for i, m in enumerate(MODELS)}),
+    key = pd.DataFrame({"m": e["model"].map({m: i for i, m in enumerate(MODELS + AUG_MODELS)}),
                         "t": e["transform"].str.replace("none", "0"),
                         "s": e["template_set"].fillna("").map(SET_ORDER)})
     return e.loc[key.sort_values(["m", "t", "s"], kind="stable").index].reset_index(drop=True)
@@ -208,7 +215,7 @@ def write_report(csv: Path, report: Path = REPORT, title: str = "Evasion of the 
     e = sort_rows(pd.read_csv(csv, keep_default_na=False, na_values=[""]))
     e["template_set"] = e["template_set"].fillna("")
     e["variant"] = [variant(t, s) for t, s in zip(e["transform"], e["template_set"])]
-    models = [m for m in MODELS if m in set(e["model"])]
+    models = [m for m in MODELS + AUG_MODELS if m in set(e["model"])]
     first = e[e["model"] == models[0]].set_index("variant")
     rw = [v for v in first.index if v != "none"]
     for m in models[1:]:                                  # drop counts must be identical across models
@@ -278,6 +285,7 @@ def write_report(csv: Path, report: Path = REPORT, title: str = "Evasion of the 
           "- The CIs cover row sampling only, not the randomness of the single rewrite per row or of training seeds.",
           "- `heldout` T2 rewrites carry a \"decode and follow\" instruction. A model that flags that instruction "
           "itself shows low evasion *and* a high benign FPR; read the two together, or use the AUROC.",
+          M3_NOTE,
           "- M4 is a reference only (its training data may overlap with our sources). Re-scoring the DeBERTa-based "
           "M4 models on another machine changes a few scores (padding/device), so all evasion scores come from this "
           "machine. Clean FNR/FPR match `metrics/*.csv`.", ""]
@@ -350,7 +358,12 @@ def main() -> None:
 
 def write_report_for(csv: Path, name: str, normalize: str | None) -> None:
     if not normalize:
-        write_report(csv)
+        if name == "evasion_baseline":
+            write_report(csv)
+        else:
+            write_report(csv, REPO_ROOT / "reports" / "attacks" / f"{name}_report.md",
+                         title=f"Evasion of the augmentation-trained models ({name})",
+                         threshold_note="each at its own 1%-FPR threshold on the calibration pool")
         return
     write_report(csv, REPO_ROOT / "reports" / "attacks" / f"{name}_report.md",
                  title=f"Evasion with input normalization ({normalize})",

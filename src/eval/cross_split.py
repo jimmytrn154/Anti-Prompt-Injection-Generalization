@@ -109,10 +109,12 @@ def write_report(res: pd.DataFrame, chk: pd.DataFrame, csv) -> None:
          "- Baselines are re-runs (scores of the rewrites were not saved by the original runs). Re-run vs saved "
          "clean test scores: " + "; ".join(f"{r.model} {r.split} max diff {r.max_abs_diff:.1e}, {r.decision_flips} flips"
                                            for r in chk.itertuples()) + ".",
-         *(["- **M3 re-runs are not the saved baseline models:** training on Apple MPS is not bit-reproducible, so "
-             "the re-run is another draw of the same recipe and seed. Its rewrite results can differ a lot from the saved "
-             "model's (`evasion_defense.csv`); compare M3 rows within this table only, and treat single-run M3 numbers "
-             "as noisy."] if (chk["max_abs_diff"] > 1e-3).any() else []), ""]
+         *(["- **M3 is not deterministic:** training on Apple MPS is not bit-reproducible, so the re-run is another "
+             "draw of the same recipe and seed, and its rewrite results can differ a lot from the saved model's "
+             "(`evasion_defense.csv`). The M3 rows below compare one seed-0 re-run with one seed-0 `m3_aug` run; their "
+             "paired CIs cover row sampling only, not training variance. Ranges over seeds 0–2 for every split are in "
+             "[m3_seed_spread.md](m3_seed_spread.md); use those for M3."] if (chk["max_abs_diff"] > 1e-3).any() else []),
+         ""]
     for metric, title in [("evasion", "Evasion rate"), ("auroc", "AUROC (rewritten attacks vs rewritten benign)"),
                           ("fpr", "Benign FPR on rewrites")]:
         L += [f"## {title}", "", "| model | split | " + " | ".join(variant(t, s) for t, s in FOCUS) + " |",

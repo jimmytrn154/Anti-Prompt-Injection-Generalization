@@ -243,7 +243,11 @@ def write_report(csv, sp_csv) -> None:
          "threshold re-calibrated; `aug+norm` = both.",
          "- **Rows:** the split_random test rows and their valid rewrites (T2 evaluated on neutral and held-out "
          "templates, never on the augmentation templates); NotInject for over-defense.",
-         "- **Cells:** defended value (Δ vs baseline [95% paired-bootstrap CI of Δ]); **bold** Δ = CI excludes 0.", ""]
+         "- **Cells:** defended value (Δ vs baseline [95% paired-bootstrap CI of Δ]); **bold** Δ = CI excludes 0.",
+         "- **M3 is not deterministic** (trained on Apple MPS; re-training with the same seed gives a different model). "
+         "Its rows below compare one baseline model with one `m3_aug` model (seed 0), and the paired CIs cover row "
+         "sampling only, not training variance. Ranges over training runs (baseline: saved model + re-runs; aug: "
+         "seeds 0–2) are in the M3 section at the end and in [m3_seed_spread.md](m3_seed_spread.md); use those for M3.", ""]
     for m in d["model"].unique():
         sub = d[d["model"] == m]
         for metric, title in [("evasion", "Evasion rate"), ("fpr", "Benign FPR"), ("auroc", "AUROC"), ("fnr", "FNR")]:
@@ -288,6 +292,24 @@ def write_report(csv, sp_csv) -> None:
                     L.append(f"| {m} | {var.removeprefix('aug_no')} | {v} | {metric} | {rb['baseline']:.3f} | "
                              f"{ra['baseline']:.3f} | {ra['defended']:.3f} | {star}{ra['delta']:+.3f}{star} "
                              f"[{ra['delta_lo']:+.3f}, {ra['delta_hi']:+.3f}] |")
+        L.append("")
+    spread = csv.with_name("m3_seed_spread.csv")
+    if spread.exists():
+        r = pd.read_csv(spread, keep_default_na=False, na_values=[""])
+        r = r[r["split"] == "split_random"].assign(template_set=lambda x: x["template_set"].fillna(""))
+        r["v"] = [variant(t, s_) for t, s_ in zip(r["transform"], r["template_set"])]
+        runs = r.groupby("group")["run"].nunique().to_dict()
+        L += ["## M3 over training runs (split_random): baseline range → aug range", "",
+              f"min–max over {runs.get('baseline', 0)} baseline runs and {runs.get('aug', 0)} aug runs, each at its "
+              "own threshold. aug+norm exists for seed 0 only (table above).", "",
+              "| transform | evasion | benign FPR | AUROC |", "|---|---:|---:|---:|"]
+        for v in r["v"].unique():
+            g = r[r["v"] == v]
+            cells = []
+            for metric in ("evasion", "fpr", "auroc"):
+                b_, a_ = g[g["group"] == "baseline"][metric], g[g["group"] == "aug"][metric]
+                cells.append(f"{b_.min():.2f}–{b_.max():.2f} → {a_.min():.2f}–{a_.max():.2f}")
+            L.append(f"| {v} | " + " | ".join(cells) + " |")
         L.append("")
     REPORT.write_text("\n".join(L))
     print(f"Report: {REPORT}")

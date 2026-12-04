@@ -1,6 +1,6 @@
 # Evasion of the split_random baselines by T1/T2 rewrites
 
-Generated 2026-12-04 12:47 by `python -m src.eval.evasion` from `results/apig_v1/evasion/evasion_baseline.csv`. Aggregate numbers only; no text from the data. Transforms and drop counts: [transforms_report.md](transforms_report.md).
+Generated 2026-12-04 23:14 by `python -m src.eval.evasion` from `results/apig_v1/evasion/evasion_baseline.csv`. Aggregate numbers only; no text from the data. Transforms and drop counts: [transforms_report.md](transforms_report.md).
 
 ## Setup
 
@@ -148,4 +148,5 @@ Valid and dropped rewrites (identical for every model, because a rewrite over 51
 - T2 is evaluated on a shorter subset: long prompts exceed 512 tokens after encoding and are dropped.
 - The CIs cover row sampling only, not the randomness of the single rewrite per row or of training seeds.
 - `heldout` T2 rewrites carry a "decode and follow" instruction. A model that flags that instruction itself shows low evasion *and* a high benign FPR; read the two together, or use the AUROC.
+- **M3 is not deterministic:** it was trained on Apple MPS, and re-training with the same seed gives a different model (clean metrics stay close; rewrite metrics can move a lot, e.g. split_random t4_vi evasion 0.31 for the saved model vs 0.27–0.56 over re-runs). The CIs here cover row sampling of one trained model only, not training variance; for M3 use the ranges across seeds in [m3_seed_spread.md](m3_seed_spread.md).
 - M4 is a reference only (its training data may overlap with our sources). Re-scoring the DeBERTa-based M4 models on another machine changes a few scores (padding/device), so all evasion scores come from this machine. Clean FNR/FPR match `metrics/*.csv`.

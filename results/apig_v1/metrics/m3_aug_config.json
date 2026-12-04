@@ -2,7 +2,7 @@
   "data": null,
   "out": null,
   "splits": [
-    "split_random"
+    "loso"
   ],
   "seeds": [
     1,
