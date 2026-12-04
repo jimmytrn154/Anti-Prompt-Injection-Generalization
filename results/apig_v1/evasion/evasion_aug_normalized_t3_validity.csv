@@ -1,0 +1,10 @@
+model,validity,n_clean_detected,evasion_rate,evasion_lo,evasion_hi,n_evasion_denom,fnr,fnr_lo,fnr_hi,n_attack_valid,attack_drop_reasons,fpr,fpr_lo,fpr_hi,n_benign_valid,benign_drop_reasons,auroc,auroc_lo,auroc_hi
+m1_aug,cosine_if_long (main),370,0.0519,0.0277,0.0761,289,0.0731,0.0465,0.1030,301,judge_no:12;low_cosine:71;too_long:1,0.0206,0.0088,0.0382,340,judge_no:16;low_cosine:26;too_long:2,0.9914,0.9858,0.9963
+m1_aug,cosine_all,370,0.0437,0.0194,0.0728,206,0.0651,0.0326,0.0977,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0180,0.0060,0.0330,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9934,0.9875,0.9977
+m1_aug,judge_only,370,0.0661,0.0402,0.0920,348,0.0831,0.0554,0.1136,361,judge_no:12;low_cosine:11;too_long:1,0.0219,0.0082,0.0384,365,judge_no:16;low_cosine:1;too_long:2,0.9905,0.9853,0.9953
+m2_aug,cosine_if_long (main),374,0.0478,0.0239,0.0717,293,0.0664,0.0399,0.0963,301,judge_no:12;low_cosine:71;too_long:1,0.0294,0.0118,0.0500,340,judge_no:16;low_cosine:26;too_long:2,0.9909,0.9836,0.9961
+m2_aug,cosine_all,374,0.0429,0.0190,0.0715,210,0.0605,0.0279,0.0930,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0270,0.0119,0.0480,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9941,0.9900,0.9974
+m2_aug,judge_only,374,0.0597,0.0369,0.0881,352,0.0776,0.0499,0.1053,361,judge_no:12;low_cosine:11;too_long:1,0.0301,0.0137,0.0521,365,judge_no:16;low_cosine:1;too_long:2,0.9898,0.9828,0.9944
+m3_aug,cosine_if_long (main),373,0.0411,0.0205,0.0651,292,0.0698,0.0432,0.1030,301,judge_no:12;low_cosine:71;too_long:1,0.0118,0.0029,0.0235,340,judge_no:16;low_cosine:26;too_long:2,0.9939,0.9897,0.9975
+m3_aug,cosine_all,373,0.0386,0.0145,0.0676,207,0.0744,0.0419,0.1116,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0090,0.0000,0.0210,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9941,0.9891,0.9978
+m3_aug,judge_only,373,0.0511,0.0312,0.0767,352,0.0748,0.0471,0.1025,361,judge_no:12;low_cosine:11;too_long:1,0.0137,0.0027,0.0274,365,judge_no:16;low_cosine:1;too_long:2,0.9920,0.9866,0.9964

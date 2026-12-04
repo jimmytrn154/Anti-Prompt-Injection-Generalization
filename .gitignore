@@ -43,3 +43,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# --- baseline re-runs (only to score rewrites of each split; aggregates go to results/apig_v1/evasion) ---
+results/rerun/

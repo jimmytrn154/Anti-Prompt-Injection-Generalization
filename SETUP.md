@@ -39,3 +39,14 @@ python -m src.data.build_dataset --fake-labels   # preview of the final format (
 ```
 
 Raw data never goes into Git. Licences are listed in `data/LICENSES.md`.
+
+## Evasion experiments (workstream D, macOS)
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull qwen2.5:7b-instruct        # T3 paraphrases, ~4.7 GB
+hf auth login                          # Meta Prompt Guard is gated: accept its licence on huggingface.co first
+```
+
+NLLB-200 (`facebook/nllb-200-distilled-600M`, T4) downloads into the Hugging Face cache on first use.

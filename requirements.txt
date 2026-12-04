@@ -14,6 +14,8 @@ scikit-learn>=1.4
 torch>=2.2
 transformers>=4.40
 sentence-transformers>=3.0
+sentencepiece>=0.2          # mDeBERTa / Prompt Guard tokenizer (evasion length check)
+protobuf>=4.0               # needed by transformers to convert the SentencePiece model
 
 # preprocessing (workstream A)
 lingua-language-detector>=2.0

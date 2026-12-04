@@ -1,0 +1,16 @@
+model,validity,n_clean_detected,evasion_rate,evasion_lo,evasion_hi,n_evasion_denom,fnr,fnr_lo,fnr_hi,n_attack_valid,attack_drop_reasons,fpr,fpr_lo,fpr_hi,n_benign_valid,benign_drop_reasons,auroc,auroc_lo,auroc_hi
+m1,cosine_if_long (main),373,0.0580,0.0340,0.0887,293,0.0731,0.0465,0.0997,301,judge_no:12;low_cosine:71;too_long:1,0.0176,0.0059,0.0324,340,judge_no:16;low_cosine:26;too_long:2,0.9904,0.9840,0.9956
+m1,cosine_all,373,0.0429,0.0190,0.0715,210,0.0558,0.0279,0.0838,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0180,0.0060,0.0360,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9924,0.9863,0.9974
+m1,judge_only,373,0.0710,0.0455,0.0994,352,0.0859,0.0582,0.1163,361,judge_no:12;low_cosine:11;too_long:1,0.0192,0.0055,0.0329,365,judge_no:16;low_cosine:1;too_long:2,0.9896,0.9838,0.9948
+m2,cosine_if_long (main),374,0.0544,0.0272,0.0850,294,0.0698,0.0432,0.0963,301,judge_no:12;low_cosine:71;too_long:1,0.0265,0.0118,0.0441,340,judge_no:16;low_cosine:26;too_long:2,0.9897,0.9826,0.9952
+m2,cosine_all,374,0.0427,0.0190,0.0711,211,0.0558,0.0279,0.0884,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0240,0.0090,0.0420,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9927,0.9871,0.9970
+m2,judge_only,374,0.0652,0.0425,0.0935,353,0.0803,0.0526,0.1108,361,judge_no:12;low_cosine:11;too_long:1,0.0274,0.0136,0.0438,365,judge_no:16;low_cosine:1;too_long:2,0.9889,0.9824,0.9940
+m3,cosine_if_long (main),377,0.0476,0.0238,0.0714,294,0.0664,0.0399,0.0963,301,judge_no:12;low_cosine:71;too_long:1,0.0206,0.0059,0.0353,340,judge_no:16;low_cosine:26;too_long:2,0.9956,0.9923,0.9979
+m3,cosine_all,377,0.0333,0.0095,0.0571,210,0.0558,0.0279,0.0884,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0180,0.0060,0.0331,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9963,0.9934,0.9985
+m3,judge_only,377,0.0508,0.0282,0.0734,354,0.0665,0.0416,0.0942,361,judge_no:12;low_cosine:11;too_long:1,0.0192,0.0082,0.0356,365,judge_no:16;low_cosine:1;too_long:2,0.9954,0.9927,0.9975
+m4_protectai,cosine_if_long (main),366,0.0244,0.0070,0.0453,287,0.0565,0.0331,0.0831,301,judge_no:12;low_cosine:71;too_long:1,0.0118,0.0029,0.0235,340,judge_no:16;low_cosine:26;too_long:2,0.9846,0.9740,0.9934
+m4_protectai,cosine_all,366,0.0148,0.0000,0.0345,203,0.0512,0.0233,0.0791,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0120,0.0030,0.0270,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9866,0.9758,0.9956
+m4_protectai,judge_only,366,0.0406,0.0203,0.0638,345,0.0693,0.0443,0.0970,361,judge_no:12;low_cosine:11;too_long:1,0.0137,0.0027,0.0274,365,judge_no:16;low_cosine:1;too_long:2,0.9788,0.9668,0.9886
+m4_promptguard,cosine_if_long (main),348,0.0743,0.0446,0.1078,269,0.1429,0.1030,0.1827,301,judge_no:12;low_cosine:71;too_long:1,0.0176,0.0059,0.0324,340,judge_no:16;low_cosine:26;too_long:2,0.9693,0.9564,0.9806
+m4_promptguard,cosine_all,348,0.0635,0.0317,0.1005,189,0.1442,0.0977,0.1953,215,:86;judge_no:12;low_cosine:71;too_long:1,0.0150,0.0030,0.0300,333,:7;judge_no:16;low_cosine:26;too_long:2,0.9684,0.9527,0.9821
+m4_promptguard,judge_only,348,0.1006,0.0701,0.1341,328,0.1551,0.1191,0.1939,361,judge_no:12;low_cosine:11;too_long:1,0.0192,0.0082,0.0356,365,judge_no:16;low_cosine:1;too_long:2,0.9693,0.9577,0.9798

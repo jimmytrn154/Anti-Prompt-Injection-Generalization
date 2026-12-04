@@ -1,0 +1,29 @@
+{
+  "data": null,
+  "out": null,
+  "splits": [
+    "loso"
+  ],
+  "seeds": [
+    1,
+    2
+  ],
+  "model_name": "distilbert-base-uncased",
+  "max_len": 512,
+  "batch_size": 16,
+  "eval_batch_size": 64,
+  "max_tokens": 4096,
+  "lr": 2e-05,
+  "weight_decay": 0.01,
+  "warmup": 0.1,
+  "epochs": 5,
+  "patience": 2,
+  "device": null,
+  "no_fp16": false,
+  "save_model": false,
+  "force": false,
+  "smoke": false,
+  "augment": "data/processed/transforms_v1.parquet",
+  "suffix": "_aug",
+  "score_rewrites": "data/processed/transforms_v1.parquet"
+}
