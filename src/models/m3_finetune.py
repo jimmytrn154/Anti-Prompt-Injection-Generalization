@@ -3,11 +3,15 @@
     python -m src.models.m3_finetune --data data/processed/apig_v1.parquet           # all 11 splits x 3 seeds
     python -m src.models.m3_finetune --splits split_random loso --seeds 0            # a subset ("loso" = loso_S1..S3)
     python -m src.models.m3_finetune --data <FAKE file> --smoke                      # 1-minute code test
+    python -m src.models.m3_finetune --augment data/processed/transforms_v1.parquet --splits split_random --seeds 0
+                                                                                    # defense: model m3_aug
 
 Runs on CUDA (Kaggle/Colab, fp16), Apple MPS or CPU. Finished runs are skipped, so an interrupted job
 can simply be restarted. Training: AdamW, linear warmup/decay, early stopping on validation loss
 (validation rows come only from training strategies/sources). The best epoch's weights are scored on
 test + calibration + NotInject; see common.py for the threshold and metrics.
+--augment adds augment_rows() (common.py) to the training rows only (also in --smoke, to the sampled rows);
+results are saved under m3<suffix> (default "_aug"). Encoded is built once over the dataset plus rewrites.
 """
 from __future__ import annotations
 
@@ -24,7 +28,7 @@ import torch
 from torch.nn.functional import cross_entropy
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
-from src.models.common import Results, eval_rows, load_data, parse_splits, split_rows
+from src.models.common import Results, augment_rows, eval_rows, load_augment, load_data, parse_splits, split_rows
 
 DEFAULT_MODEL = "distilbert-base-uncased"   # = TOKENIZER_NAME used by A for the 5-500 token filter
 
@@ -138,6 +142,11 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
     tr, va = parts["train"], parts["val"]
     if args.smoke:
         tr = pd.concat([g.sample(min(len(g), 100), random_state=seed) for _, g in tr.groupby("label")])
+    aug = augment_rows(df, tr["id"], np.random.default_rng(seed), split)
+    if len(aug):
+        tr = pd.concat([tr, aug])
+        print(f"  + {len(aug):,} augmentation rows ({int(aug['label'].sum())} attack, "
+              f"{int((aug['label'] == 0).sum())} benign)")
     tr_idx, va_idx = tr.index.to_numpy(), va.index.to_numpy()
     y_tr, y_va = tr["label"].to_numpy(), va["label"].to_numpy()
     print(f"\n[M3 | {split} | seed {seed}] train {len(tr_idx):,}  val {len(va_idx):,}  "
@@ -176,7 +185,8 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
             sched.step()
             running += batch_loss * len(b)
         vl = val_loss(model, enc, va_idx, y_va, device, args.eval_batch_size, amp, 2 * args.max_tokens)
-        history.append({"epoch": epoch, "train_loss": running / len(tr_idx), "val_loss": vl})
+        history.append({"epoch": epoch, "train_loss": running / len(tr_idx), "val_loss": vl,
+                        "seconds": time.time() - t0 - sum(h["seconds"] for h in history)})
         print(f"  epoch {epoch}: train loss {running / len(tr_idx):.4f}  val loss {vl:.4f}  "
               f"({time.time() - t0:.0f}s)")
         if vl < best_loss - 1e-4:
@@ -192,15 +202,19 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
 
     preds = eval_rows(parts)
     rows = preds["id"].map(dict(zip(df["id"], df.index))).to_numpy()
+    t1 = time.time()
     preds["score"] = predict(model, enc, rows, device, args.eval_batch_size, amp, 2 * args.max_tokens)
-    extra = {"n_train": len(tr_idx), "best_epoch": best_epoch, "epochs_run": len(history),
+    score_time = time.time() - t1
+    extra = {"n_train": len(tr_idx), "n_aug": len(aug), "best_epoch": best_epoch, "epochs_run": len(history),
              "best_val_loss": best_loss, "train_time_s": round(train_time, 1),
              "latency_ms": latency_ms(model, enc, rows[:100], device),
              "params_m": round(sum(p.numel() for p in model.parameters()) / 1e6, 1),
-             "model_name": args.model_name, "device": device.type}
+             "model_name": args.model_name, "device": device.type,
+             "epoch_times_s": ";".join(f"{h['seconds']:.0f}" for h in history),
+             "score_time_s": round(score_time, 1)}
     res.save(split, seed, preds, extra)
     if args.save_model and split == "split_random" and seed == args.seeds[0]:
-        path = res.root / "models" / "m3"
+        path = res.root / "models" / res.model.removesuffix("_smoke")
         model.save_pretrained(path)
         AutoTokenizer.from_pretrained(args.model_name).save_pretrained(path)
         print(f"  saved model to {path} (for Integrated Gradients / demo)")
@@ -252,14 +266,19 @@ def main() -> None:
     p.add_argument("--save-model", action="store_true", help="save split_random weights (for IG / demo)")
     p.add_argument("--force", action="store_true", help="re-run finished split/seed pairs")
     p.add_argument("--smoke", action="store_true", help="code test: 200 train rows, 1 epoch, split_random, seed 0")
+    p.add_argument("--augment", help="transforms parquet: train on training rows + augment_rows() (defense)")
+    p.add_argument("--suffix", default="_aug", help="model-name suffix with --augment (default _aug)")
     args = p.parse_args()
     if args.smoke:
         args.splits, args.seeds, args.epochs = ["split_random"], [0], 1
 
     df, data_path = load_data(args.data)
+    if args.augment:
+        df = load_augment(df, args.augment)
     splits = parse_splits(args.splits)
     device = pick_device(args.device)
     model_tag = "m3" if args.model_name == DEFAULT_MODEL else "m3_" + args.model_name.split("/")[-1]
+    model_tag += args.suffix if args.augment else ""
     res = Results(args.out, data_path, model_tag + ("_smoke" if args.smoke else ""))
     res.save_config(vars(args))
 

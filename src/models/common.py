@@ -65,6 +65,78 @@ def split_rows(df: pd.DataFrame, split: str) -> dict[str, pd.DataFrame]:
     return parts
 
 
+# ------------------------------------------------------------------ augmentation (defense, RQ2)
+AUG_TRANSFORMS = ["t1_homoglyph", "t1_zw", "t1_leet", "t1_space", "t2_b64", "t2_rot13", "t3_para", "t4_ko", "t4_vi"]
+AUG_TEMPLATE_SET = "train"            # T2 augmentation uses only the train templates; heldout/neutral are test-only
+EVAL_ONLY_TEMPLATE_SETS = ("heldout", "neutral")
+
+
+def load_augment(df: pd.DataFrame, path: str | Path, transforms: list[str] | None = None) -> pd.DataFrame:
+    """df plus one row per valid rewrite usable for augmentation (data/processed/transforms_v1.parquet).
+
+    Rewrite rows get id "<source id>::<transform>", aug_of=<source id>, subset="augment" and no split value,
+    so split_rows() never returns them; augment_rows() picks the ones a split may train on. T2 rewrites are
+    taken from the train templates only. Every other column (label, source, type, ...) is the source row's.
+    """
+    df = df.assign(aug_of=None, aug_transform=None, aug_template_set=None)
+    tr = pd.read_parquet(path, columns=["id", "transform", "template_set", "text", "valid"])
+    tr["template_set"] = tr["template_set"].fillna("")
+    is_t2 = tr["transform"].str.startswith("t2_")
+    tr = tr[tr["valid"].astype(bool) & tr["transform"].isin(transforms or AUG_TRANSFORMS)
+            & ((is_t2 & (tr["template_set"] == AUG_TEMPLATE_SET)) | (~is_t2 & (tr["template_set"] == "")))]
+    assert not tr["template_set"].isin(EVAL_ONLY_TEMPLATE_SETS).any()
+    if tr.empty:
+        print("Augmentation: 0 usable rewrites")
+        return df
+    src = df.set_index("id").loc[tr["id"]].reset_index()
+    aug = src.assign(id=(tr["id"] + "::" + tr["transform"]).to_numpy(), text=tr["text"].to_numpy(), subset="augment",
+                     aug_of=tr["id"].to_numpy(), aug_transform=tr["transform"].to_numpy(),
+                     aug_template_set=tr["template_set"].to_numpy())
+    for c in SPLIT_COLUMNS:
+        aug[c] = None
+    assert not aug["id"].isin(df["id"]).any() and aug["id"].is_unique
+    print(f"Augmentation: {len(aug):,} usable rewrites of {aug['aug_of'].nunique():,} rows from {Path(path).name}")
+    return pd.concat([df, aug], ignore_index=True)
+
+
+def augment_rows(df: pd.DataFrame, train_ids, rng: np.random.Generator, split: str | None = None) -> pd.DataFrame:
+    """Augmentation rows for one split: one random valid rewrite (uniform over the transforms available for
+    that row) per training attack, plus one random rewrite for each of an equal number of training benign
+    rows (drawn at random). Only rewrites of `train_ids` can be picked; asserts that none comes from any other
+    row (val, test, calibration, NotInject) and that no held-out/neutral T2 template is used. With `split`,
+    also asserts that every train id really is a training row of that split column."""
+    if "aug_of" not in df:
+        return df.iloc[0:0]
+    aug = df[df["subset"] == "augment"]
+    train_ids = set(train_ids)
+    real = df[df["subset"] != "augment"]
+    if split is not None:
+        split_train = set(real.loc[real[split] == "train", "id"])
+        assert train_ids <= split_train, f"{len(train_ids - split_train)} ids are not {split} training rows"
+    cand = aug[aug["aug_of"].isin(train_ids)].sort_values("id", kind="stable")
+    assert not cand["aug_template_set"].isin(EVAL_ONLY_TEMPLATE_SETS).any(), "held-out/neutral T2 template offered"
+    picks = []
+    att = cand[cand["label"] == 1]
+    for _, g in att.groupby("aug_of", sort=True):
+        picks.append(g.index[rng.integers(len(g))])
+    ben = cand[cand["label"] == 0]
+    groups = {k: g.index for k, g in ben.groupby("aug_of", sort=True)}
+    keys = sorted(groups)
+    chosen = rng.choice(len(keys), size=min(len(picks), len(keys)), replace=False)
+    for k in sorted(chosen):
+        g = groups[keys[k]]
+        picks.append(g[rng.integers(len(g))])
+    out = df.loc[picks]
+    forbidden = set(real.loc[~real["id"].isin(train_ids), "id"])
+    if split is not None:                                  # val/test of the split, calibration, NotInject
+        forbidden |= set(real.loc[(real[split] != "train") | real["subset"].isin(["calibration", "notinject"]), "id"])
+    assert not out["aug_of"].isin(forbidden).any(), "augmentation row derived from a non-training row"
+    assert out["aug_of"].isin(train_ids).all()
+    assert not out["aug_template_set"].isin(EVAL_ONLY_TEMPLATE_SETS).any(), "held-out/neutral T2 template in training"
+    assert out[SPLIT_COLUMNS].isna().all().all()
+    return out
+
+
 def eval_rows(parts: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Rows to score after training: test + calibration + notinject, tagged with their role."""
     return pd.concat([parts[r].assign(role=r) for r in ("test", "calibration", "notinject")], ignore_index=True)

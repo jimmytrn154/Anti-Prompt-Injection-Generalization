@@ -23,7 +23,7 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ⏳ | All prediction files are now in `results/apig_v1/preds/` |
 | D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | 🔄 | T1/T2 on all 5,128 main rows; T3/T4 generated and validated on all 5,128 main rows (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. Spot-check CSV (git-ignored) to Sangah (ko) and Chuong/Kien (vi) |
 | D3 | Evasion rate per transform × model (on split_random models) | Chuong | 🔄 | T1–T4 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` (+ `evasion_normalized.csv`) |
-| D4 | Defense: retrain M1–M3 with T1–T4 augmentation | Chuong + Kien | ⏳ | Needs an `--augment` option in the model scripts (training rows only) |
+| D4 | Defense: retrain M1–M3 with T1–T4 augmentation | Chuong + Kien | 🔄 | `--augment` in `m12_tfidf.py`/`m3_finetune.py` (training rows only, leakage asserts). M1/M2 done on split_random + loso_S1–S3 → `results/apig_v1/evasion/evasion_defense.csv`, `defense_splits.csv`. M3: smoke test only; full run pending decision |
 | D5 | Figures for slides | Chuong | ⏳ | |
 | E1 | README: status, results, structure | all | 🔄 | Roles filled in; results section still empty |
 | E2 | Slides (Dec 8), presentation (Dec 10), report (Dec 15) | all | ⏳ | |
@@ -96,6 +96,25 @@ Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same 
 - Normalization does not help T3/T4. It used to hurt Vietnamese (the confusable mapping rewrote đ → d + overlay; t4_vi benign FPR M3 0.54 → 0.63, ProtectAI 0.51 → 0.67); since 2026-12-04 Latin Extended letters (U+00C0–U+024F, U+1E00–U+1EFF) are never mapped, only 3 of 598 valid t4_vi test rewrites change, and t4_vi FPR with normalization equals the unnormalized value for M1–M3 (M4 differs by ≤ 0.012 only because its threshold is re-calibrated on this machine). T1 homoglyph/zero-width results with normalization are unchanged (evasion identical; FPR within 0.003).
 - Prompt Guard's P(INJECTION) does not help: at its own 1%-FPR threshold (0.99998) it flags 0% of clean or T2 attacks ([side check](reports/attacks/promptguard_injection_check.md)).
 
+### Defense: augmentation (M1/M2 so far)
+
+Retrained with one random valid rewrite per training attack and as many benign rewrites (T1–T4; T2 with the train templates only, never the evaluated neutral/held-out ones). Evasion rate, baseline → `aug` → `aug+norm` (normalization at inference), on the same split_random test rewrites; Δ CIs are paired bootstrap. Source: `results/apig_v1/evasion/evasion_defense.csv`, [reports/attacks/evasion_defense_report.md](reports/attacks/evasion_defense_report.md).
+
+| Transform | M1 | M2 |
+|---|---:|---:|
+| t1_homoglyph | 0.08 → 0.06 → 0.00 | 0.07 → 0.05 → 0.00 |
+| t1_zw | 0.10 → 0.10 → 0.00 | 0.08 → 0.08 → 0.00 |
+| t2_b64 (neutral) | 0.68 → 0.31 → 0.31 | 0.68 → 0.23 → 0.23 |
+| t2_rot13 (neutral) | 0.73 → 0.15 → 0.15 | 0.70 → 0.12 → 0.12 |
+| t3_para | 0.06 → 0.05 → 0.05 | 0.05 → 0.05 → 0.05 |
+| t4_ko | 0.86 → 0.15 → 0.15 | 0.87 → 0.15 → 0.15 |
+| t4_vi | 0.81 → 0.05 → 0.05 | 0.78 → 0.07 → 0.07 |
+
+- Augmentation removes most T2 (neutral) and T4 evasion for M1/M2 (all Δ significant); AUROC on those rewrites rises from 0.48–0.73 to 0.88–0.98. It barely moves T1: homoglyph −0.02/−0.03, zero-width no change; normalization removes both, so `aug+norm` is the best variant.
+- Cost: clean split_random FNR/FPR and NotInject FPR do not change significantly (NotInject M1 0.208 → 0.220, M2 0.228 → 0.232). Benign FPR on translated text rises a little (t4_vi +0.03 for both, t4_ko +0.01/+0.03). The decode-and-follow (held-out T2) benign FPR drops from 1.00 to 0.28–0.39; evasion there rises from 0.00 to at most 0.02.
+- LOSO (clean, no rewrites): mixed and small. M1/M2 loso_S1 FNR −0.02 (significant), M2 loso_S2 FNR +0.03 (significant), others not significant. Augmentation does not help generalization to unseen sources.
+- All evaluated transform types were also used in training (only the T2 wrappers differ), so these gains are for known transform types; the leave-one-transform-out stretch would test unseen ones.
+
 ## 4. Open issues and decisions
 
 | Issue | Status |
@@ -116,6 +135,7 @@ Each cell: evasion rate on `split_random` test attacks, (benign FPR on the same 
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
 
+- **2026-12-04, Chuong (with Claude Code):** EVASION_PLAN step 5 (defense), M1/M2. `load_augment`/`augment_rows` in `common.py` (one random valid rewrite per training attack + as many benign; T2 train templates only; asserts that no rewrite comes from a val/test/calibration/NotInject row or a held-out/neutral template), `--augment` in `m12_tfidf.py` and `m3_finetune.py` (models `*_aug`), `src/eval/defense.py` (paired bootstrap deltas). Empty augmentation reproduces M1/M2 exactly on 4 splits (max diff 0.0). M1/M2 `_aug` on split_random + loso_S1–S3 → `evasion_defense.csv`, `defense_splits.csv`.
 - **2026-12-04, Chuong (with Claude Code):** Validity and normalization fixes. T3: judge + cosine ≥ 0.75 only for originals > 20 tokens (earlier rule and judge-only kept as sensitivity rows); T4: new `sentence_overlong` (a translated segment > 3× its source length in NLLB tokens). All 15,384 T3/T4 rows re-validated from the checks cache: valid rewrites 56,080 → 56,673; T3 test attacks valid 215 → 301. Normalization no longer maps Latin Extended letters. Re-ran `evasion.py` with and without `--normalize` for all 5 models.
 - **2026-12-04 (night), Chuong (with Claude Code):** T3/T4 per EVASION_PLAN step 3. Qwen timing check (50 test attacks: 0 refusals, 0.79 s/row, ~2 h projected for all rows → no fallback). `src/attacks/generative.py` (Qwen paraphrase, NLLB sentence-by-sentence ko/vi), `src/attacks/validate.py` (refusal, cosine, LLM judge, back-translation, script/language, 512 tokens; spot-check CSV). T3/T4 evasion for 5 models with and without normalization. Training-row T3/T4 started in the background.
 - **2026-12-04 (early morning), Chuong (with Claude Code):** T3/T4 done for all 5,128 main rows and validated. Valid rates (attack / benign): t3_para 56% / 83%, t4_ko 62% / 77%, t4_vi 72% / 83% (counts in `reports/attacks/transforms_report.md`). The 50-row timing check underestimated T3 (short prompts first); re-projected ~3.5 h for all rows, still < 6 h, so no fallback. 10 TensorTrust rows: Ollama aborted the paraphrase ("token repeat limit") → `generation_failed`. T3 cosine-rule sensitivity in `results/apig_v1/evasion/t3_cosine_sensitivity.csv` (later replaced by `evasion_baseline_t3_validity.csv`).
