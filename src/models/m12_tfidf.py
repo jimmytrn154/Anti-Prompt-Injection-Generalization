@@ -28,7 +28,8 @@ from sklearn.svm import LinearSVC
 
 import pandas as pd
 
-from src.models.common import Results, augment_rows, eval_rows, load_augment, load_data, parse_splits, split_rows
+from src.models.common import (Results, augment_rows, eval_rows, load_augment, load_data, parse_splits,
+                               rewrite_rows, save_rewrite_scores, split_rows)
 
 C_GRID = [1.0, 0.1, 10.0]          # first value wins ties
 SEED = 0
@@ -51,7 +52,7 @@ def score(clf, X) -> np.ndarray:
     return clf.predict_proba(X)[:, 1] if hasattr(clf, "predict_proba") else clf.decision_function(X)
 
 
-def run(name: str, df, split: str, res: Results, save_model: bool) -> None:
+def run(name: str, df, split: str, res: Results, save_model: bool, score_rewrites: str | None = None) -> None:
     parts = split_rows(df, split)
     aug = augment_rows(df, parts["train"]["id"], np.random.default_rng(SEED), split)
     if len(aug):
@@ -84,6 +85,10 @@ def run(name: str, df, split: str, res: Results, save_model: bool) -> None:
     res.save(split, SEED, preds, {"n_train": len(y_tr), "n_aug": len(aug), "C": C, "val_auroc": val_auc,
                                   "n_features": X_tr.shape[1], "train_time_s": round(train_time, 1),
                                   "latency_ms": round(latency, 2)})
+    if score_rewrites:
+        rw = rewrite_rows(df, score_rewrites, parts["test"]["id"])
+        rw["score"] = score(clf, vec.transform(rw["text"]))
+        save_rewrite_scores(res, split, SEED, rw)
     if save_model and split == "split_random":
         path = res.root / "models" / f"{res.model}_split_random.joblib"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -100,16 +105,18 @@ def main() -> None:
     p.add_argument("--save-model", action="store_true")
     p.add_argument("--augment", help="transforms parquet: train on training rows + augment_rows() (defense)")
     p.add_argument("--suffix", default="_aug", help="model-name suffix with --augment (default _aug)")
+    p.add_argument("--augment-transforms", nargs="+", help="only these transforms for augmentation (leave-one-out)")
+    p.add_argument("--score-rewrites", help="transforms parquet: also score the valid rewrites of each split's test rows")
     args = p.parse_args()
 
     df, data_path = load_data(args.data)
     if args.augment:
-        df = load_augment(df, args.augment)
+        df = load_augment(df, args.augment, args.augment_transforms)
     for name in args.models:
         res = Results(args.out, data_path, name + (args.suffix if args.augment else ""))
         res.save_config({**vars(args), "C_grid": C_GRID})
         for split in parse_splits(args.splits):
-            run(name, df, split, res, args.save_model)
+            run(name, df, split, res, args.save_model, args.score_rewrites)
         print(f"Metrics: {res.metrics_file}")
 
 

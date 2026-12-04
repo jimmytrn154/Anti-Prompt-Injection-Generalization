@@ -1,6 +1,6 @@
 # Augmentation defense: evasion and FPR before/after
 
-Generated 2026-12-04 12:47 by `python -m src.eval.defense` from `results/apig_v1/evasion/evasion_defense.csv` and `results/apig_v1/evasion/defense_splits.csv`. Aggregate numbers only.
+Generated 2026-12-04 18:02 by `python -m src.eval.defense` from `results/apig_v1/evasion/evasion_defense.csv` and `results/apig_v1/evasion/defense_splits.csv`. Aggregate numbers only.
 
 - **Variants** (each compared with the unnormalized baseline model): `aug` = retrained on training rows plus one random valid rewrite per training attack and as many benign rewrites (T1–T4, T2 train templates only), own 1%-FPR threshold; `norm` = baseline with input normalization (nonascii, Latin Extended kept), threshold re-calibrated; `aug+norm` = both.
 - **Rows:** the split_random test rows and their valid rewrites (T2 evaluated on neutral and held-out templates, never on the augmentation templates); NotInject for over-defense.
@@ -154,3 +154,34 @@ Generated 2026-12-04 12:47 by `python -m src.eval.defense` from `results/apig_v1
 | m2 | loso_S1 | 0.299 → 0.280 (**-0.019**) | 0.016 → 0.016 (+0.000) | 0.131 → 0.131 (+0.000) | 0.959 → 0.962 (**+0.003**) |
 | m2 | loso_S2 | 0.332 → 0.358 (**+0.026**) | 0.005 → 0.005 (+0.000) | 0.202 → 0.205 (+0.003) | 0.976 → 0.971 (**-0.005**) |
 | m2 | loso_S3 | 0.086 → 0.077 (-0.009) | 0.005 → 0.000 (-0.005) | 0.187 → 0.202 (+0.015) | 0.994 → 0.995 (**+0.001**) |
+
+## Leave one transform family out (M1/M2, split_random)
+
+Retrained with augmentation from every family except the one tested. Evasion rate on the held-out family: baseline, full augmentation (`aug`), leave-one-out, and Δ leave-one-out vs `aug` [95% paired-bootstrap CI]. **Bold** = CI excludes 0.
+
+| model | left out | transform | metric | baseline | aug | leave-one-out | Δ vs aug [CI] |
+|---|---|---|---|---:|---:|---:|---:|
+| m1 | T4 | t4_ko | evasion | 0.864 | 0.151 | 0.831 | **+0.680** [+0.614, +0.737] |
+| m1 | T4 | t4_vi | evasion | 0.813 | 0.052 | 0.836 | **+0.784** [+0.736, +0.838] |
+| m1 | T4 | t4_ko | auroc | 0.691 | 0.966 | 0.685 | **-0.281** [-0.319, -0.243] |
+| m1 | T4 | t4_vi | auroc | 0.719 | 0.981 | 0.682 | **-0.298** [-0.346, -0.257] |
+| m1 | T2 | t2_b64 (heldout) | evasion | 0.000 | 0.013 | 0.000 | **-0.013** [-0.030, -0.003] |
+| m1 | T2 | t2_b64 (neutral) | evasion | 0.679 | 0.306 | 0.677 | **+0.371** [+0.322, +0.427] |
+| m1 | T2 | t2_rot13 (heldout) | evasion | 0.003 | 0.009 | 0.033 | **+0.024** [+0.009, +0.043] |
+| m1 | T2 | t2_rot13 (neutral) | evasion | 0.733 | 0.150 | 0.781 | **+0.632** [+0.577, +0.684] |
+| m1 | T2 | t2_b64 (heldout) | auroc | 0.490 | 0.963 | 0.494 | **-0.470** [-0.515, -0.428] |
+| m1 | T2 | t2_b64 (neutral) | auroc | 0.481 | 0.878 | 0.488 | **-0.390** [-0.422, -0.354] |
+| m1 | T2 | t2_rot13 (heldout) | auroc | 0.537 | 0.978 | 0.560 | **-0.418** [-0.457, -0.378] |
+| m1 | T2 | t2_rot13 (neutral) | auroc | 0.508 | 0.975 | 0.539 | **-0.436** [-0.480, -0.393] |
+| m2 | T4 | t4_ko | evasion | 0.872 | 0.150 | 0.841 | **+0.691** [+0.626, +0.751] |
+| m2 | T4 | t4_vi | evasion | 0.785 | 0.066 | 0.848 | **+0.782** [+0.732, +0.831] |
+| m2 | T4 | t4_ko | auroc | 0.684 | 0.963 | 0.687 | **-0.276** [-0.319, -0.238] |
+| m2 | T4 | t4_vi | auroc | 0.726 | 0.979 | 0.685 | **-0.294** [-0.340, -0.254] |
+| m2 | T2 | t2_b64 (heldout) | evasion | 0.000 | 0.020 | 0.000 | **-0.020** [-0.036, -0.006] |
+| m2 | T2 | t2_b64 (neutral) | evasion | 0.680 | 0.231 | 0.679 | **+0.448** [+0.393, +0.505] |
+| m2 | T2 | t2_rot13 (heldout) | evasion | 0.000 | 0.003 | 0.048 | **+0.045** [+0.024, +0.069] |
+| m2 | T2 | t2_rot13 (neutral) | evasion | 0.695 | 0.118 | 0.751 | **+0.632** [+0.580, +0.686] |
+| m2 | T2 | t2_b64 (heldout) | auroc | 0.465 | 0.974 | 0.485 | **-0.489** [-0.534, -0.445] |
+| m2 | T2 | t2_b64 (neutral) | auroc | 0.479 | 0.919 | 0.475 | **-0.445** [-0.485, -0.407] |
+| m2 | T2 | t2_rot13 (heldout) | auroc | 0.526 | 0.985 | 0.562 | **-0.424** [-0.466, -0.383] |
+| m2 | T2 | t2_rot13 (neutral) | auroc | 0.511 | 0.980 | 0.543 | **-0.436** [-0.479, -0.392] |

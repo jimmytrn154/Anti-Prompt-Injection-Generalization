@@ -12,6 +12,8 @@
   "save_model": true,
   "augment": "data/processed/transforms_v1.parquet",
   "suffix": "_aug",
+  "augment_transforms": null,
+  "score_rewrites": "data/processed/transforms_v1.parquet",
   "C_grid": [
     1.0,
     0.1,

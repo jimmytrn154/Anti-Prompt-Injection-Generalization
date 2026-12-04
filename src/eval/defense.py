@@ -17,6 +17,9 @@ both models, CI = 2.5/97.5 percentiles of the per-resample difference; "signific
   fpr       resample valid benign rewrites (transform "none": clean test benign; "notinject": NotInject)
   auroc     resample attacks and benign separately
 
+Leave-one-transform-out (models <base>_aug_noT4 / _aug_noT2, if trained): compared with the baseline
+(reference "baseline") and with the full-augmentation model (reference "aug"), same paired bootstrap.
+
 Also, from the training runs' prediction files (no re-scoring), per split (split_random, loso_S1-S3):
 the change in test FNR, test FPR, NotInject FPR and AUROC between <base> and <base>_aug, same paired bootstrap.
 
@@ -37,6 +40,8 @@ from src.eval.score import load_scorer, results_root
 from src.models.common import REPO_ROOT, load_data, threshold_at_fpr
 
 VARIANTS = [("aug", "_aug", None), ("norm", "", "nonascii"), ("aug+norm", "_aug", "nonascii")]
+# leave-one-transform-out (if trained): augmentation without that family; held-out family -> transforms tested on
+LOTO = {"aug_noT4": ("_aug_noT4", ("t4_ko", "t4_vi")), "aug_noT2": ("_aug_noT2", ("t2_b64", "t2_rot13"))}
 SPLITS = ["split_random", "loso_S1", "loso_S2", "loso_S3"]
 REPORT = REPO_ROOT / "reports" / "attacks" / "evasion_defense_report.md"
 NAMES = {"m1": "M1 (TF-IDF+LR)", "m2": "M2 (TF-IDF+SVM)", "m3": "M3 (DistilBERT)"}
@@ -173,10 +178,22 @@ def main() -> None:
         for var, suffix, norm in VARIANTS:
             sv = load_scorer(base + suffix, data_path, args.out, args.device, norm)
             score_v = get_scores(sv, todo, data_path, args.out, False)
-            rows += compare(base, var, score_b, score_v, sb.threshold, sv.threshold, tr, labels)
+            rows += [{**r, "reference": "baseline"}
+                     for r in compare(base, var, score_b, score_v, sb.threshold, sv.threshold, tr, labels)]
+            if var == "aug":
+                sa, score_a = sv, score_v
+        for var, (suffix, _) in LOTO.items():
+            if not (root / "preds" / f"{base}{suffix}" / "split_random_seed0.parquet").exists():
+                continue
+            sl = load_scorer(base + suffix, data_path, args.out, args.device)
+            score_l = get_scores(sl, todo, data_path, args.out, False)
+            rows += [{**r, "reference": "baseline"}
+                     for r in compare(base, var, score_b, score_l, sb.threshold, sl.threshold, tr, labels)]
+            rows += [{**r, "variant": var, "reference": "aug"}
+                     for r in compare(base, var + "_vs_aug", score_a, score_l, sa.threshold, sl.threshold, tr, labels)]
         splits += split_deltas(root, base)
 
-    cols = ["model", "variant", "transform", "template_set", "metric", "n", "n_denom_baseline", "n_denom_defended",
+    cols = ["model", "variant", "reference", "transform", "template_set", "metric", "n", "n_denom_baseline", "n_denom_defended",
             "baseline", "defended", "delta", "delta_lo", "delta_hi", "significant",
             "threshold_baseline", "threshold_defended"]
     res = pd.DataFrame(rows)
@@ -204,6 +221,9 @@ def merge_old(path, new: pd.DataFrame, models: list[str]) -> pd.DataFrame:
 
 def write_report(csv, sp_csv) -> None:
     d = pd.read_csv(csv, keep_default_na=False, na_values=[""])
+    d["template_set"] = d["template_set"].fillna("")
+    loto = d[d["variant"].isin(LOTO)]
+    d = d[(d["reference"] == "baseline") & ~d["variant"].isin(LOTO)]
     sp = pd.read_csv(sp_csv)
     d["v"] = [variant(t, s) for t, s in zip(d["transform"], d["template_set"])]
     vars_ = [v for v, _, _ in VARIANTS]
@@ -250,6 +270,24 @@ def write_report(csv, sp_csv) -> None:
                 star = "**" if r["significant"] else ""
                 return f"{r['baseline']:.3f} → {r['defended']:.3f} ({star}{r['delta']:+.3f}{star})"
             L.append(f"| {m} | {split} | {c('fnr')} | {c('fpr')} | {c('fpr_notinject')} | {c('auroc')} |")
+        L.append("")
+    if len(loto):
+        loto = loto.assign(v=[variant(t, s) for t, s in zip(loto["transform"], loto["template_set"])])
+        L += ["## Leave one transform family out (M1/M2, split_random)", "",
+              "Retrained with augmentation from every family except the one tested. Evasion rate on the held-out "
+              "family: baseline, full augmentation (`aug`), leave-one-out, and Δ leave-one-out vs `aug` "
+              "[95% paired-bootstrap CI]. **Bold** = CI excludes 0.", "",
+              "| model | left out | transform | metric | baseline | aug | leave-one-out | Δ vs aug [CI] |",
+              "|---|---|---|---|---:|---:|---:|---:|"]
+        for (m, var), g in loto.groupby(["model", "variant"], sort=False):
+            for metric in ("evasion", "auroc"):
+                for v in [x for x in g["v"].unique() if x.startswith(LOTO[var][1])]:
+                    rb = g[(g["v"] == v) & (g["metric"] == metric) & (g["reference"] == "baseline")].iloc[0]
+                    ra = g[(g["v"] == v) & (g["metric"] == metric) & (g["reference"] == "aug")].iloc[0]
+                    star = "**" if ra["significant"] else ""
+                    L.append(f"| {m} | {var.removeprefix('aug_no')} | {v} | {metric} | {rb['baseline']:.3f} | "
+                             f"{ra['baseline']:.3f} | {ra['defended']:.3f} | {star}{ra['delta']:+.3f}{star} "
+                             f"[{ra['delta_lo']:+.3f}, {ra['delta_hi']:+.3f}] |")
         L.append("")
     REPORT.write_text("\n".join(L))
     print(f"Report: {REPORT}")

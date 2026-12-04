@@ -1,0 +1,29 @@
+{
+  "data": null,
+  "out": null,
+  "models": [
+    "m1",
+    "m2"
+  ],
+  "splits": [
+    "split_random"
+  ],
+  "save_model": true,
+  "augment": "data/processed/transforms_v1.parquet",
+  "suffix": "_aug_noT4",
+  "augment_transforms": [
+    "t1_homoglyph",
+    "t1_zw",
+    "t1_leet",
+    "t1_space",
+    "t2_b64",
+    "t2_rot13",
+    "t3_para"
+  ],
+  "score_rewrites": null,
+  "C_grid": [
+    1.0,
+    0.1,
+    10.0
+  ]
+}

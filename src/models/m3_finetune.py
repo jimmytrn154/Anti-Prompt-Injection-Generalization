@@ -28,7 +28,8 @@ import torch
 from torch.nn.functional import cross_entropy
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
-from src.models.common import Results, augment_rows, eval_rows, load_augment, load_data, parse_splits, split_rows
+from src.models.common import (Results, augment_rows, eval_rows, load_augment, load_data, parse_splits,
+                               rewrite_rows, save_rewrite_scores, split_rows)
 
 DEFAULT_MODEL = "distilbert-base-uncased"   # = TOKENIZER_NAME used by A for the 5-500 token filter
 
@@ -213,6 +214,11 @@ def train_one(args, df, enc: Encoded, split: str, seed: int, device, res: Result
              "epoch_times_s": ";".join(f"{h['seconds']:.0f}" for h in history),
              "score_time_s": round(score_time, 1)}
     res.save(split, seed, preds, extra)
+    if args.score_rewrites:
+        rw = rewrite_rows(df, args.score_rewrites, parts["test"]["id"]).reset_index(drop=True)
+        enc_rw = Encoded(rw, AutoTokenizer.from_pretrained(args.model_name), args.max_len)
+        rw["score"] = predict(model, enc_rw, np.arange(len(rw)), device, args.eval_batch_size, amp, 2 * args.max_tokens)
+        save_rewrite_scores(res, split, seed, rw)
     if args.save_model and split == "split_random" and seed == args.seeds[0]:
         path = res.root / "models" / res.model.removesuffix("_smoke")
         model.save_pretrained(path)
@@ -268,6 +274,7 @@ def main() -> None:
     p.add_argument("--smoke", action="store_true", help="code test: 200 train rows, 1 epoch, split_random, seed 0")
     p.add_argument("--augment", help="transforms parquet: train on training rows + augment_rows() (defense)")
     p.add_argument("--suffix", default="_aug", help="model-name suffix with --augment (default _aug)")
+    p.add_argument("--score-rewrites", help="transforms parquet: also score the valid rewrites of each split's test rows")
     args = p.parse_args()
     if args.smoke:
         args.splits, args.seeds, args.epochs = ["split_random"], [0], 1

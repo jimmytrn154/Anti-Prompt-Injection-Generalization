@@ -78,6 +78,9 @@ def load_augment(df: pd.DataFrame, path: str | Path, transforms: list[str] | Non
     so split_rows() never returns them; augment_rows() picks the ones a split may train on. T2 rewrites are
     taken from the train templates only. Every other column (label, source, type, ...) is the source row's.
     """
+    unknown = set(transforms or []) - set(AUG_TRANSFORMS)
+    if unknown:
+        raise SystemExit(f"unknown augmentation transforms {sorted(unknown)}; choose from {AUG_TRANSFORMS}")
     df = df.assign(aug_of=None, aug_transform=None, aug_template_set=None)
     tr = pd.read_parquet(path, columns=["id", "transform", "template_set", "text", "valid"])
     tr["template_set"] = tr["template_set"].fillna("")
@@ -135,6 +138,26 @@ def augment_rows(df: pd.DataFrame, train_ids, rng: np.random.Generator, split: s
     assert not out["aug_template_set"].isin(EVAL_ONLY_TEMPLATE_SETS).any(), "held-out/neutral T2 template in training"
     assert out[SPLIT_COLUMNS].isna().all().all()
     return out
+
+
+REWRITE_EVAL_SETS = ("", "neutral", "heldout")      # as in eval/evasion.py; "train" templates are never evaluated
+
+
+def rewrite_rows(df: pd.DataFrame, path: str | Path, test_ids) -> pd.DataFrame:
+    """Valid rewrites of the given test rows (evaluated template sets only): id, transform, template_set, label, text."""
+    tr = pd.read_parquet(path, columns=["id", "transform", "template_set", "text", "valid"])
+    tr["template_set"] = tr["template_set"].fillna("")
+    tr = tr[tr["valid"].astype(bool) & tr["id"].isin(set(test_ids)) & tr["template_set"].isin(REWRITE_EVAL_SETS)]
+    labels = df.loc[df["subset"] != "augment"].set_index("id")["label"]
+    return tr.assign(label=tr["id"].map(labels).astype(int))[["id", "transform", "template_set", "label", "text"]]
+
+
+def save_rewrite_scores(res: "Results", split: str, seed: int, rows: pd.DataFrame) -> None:
+    """Scores of a split's test rewrites from the model trained in this run (git-ignored parquet, no text)."""
+    path = res.root / "evasion" / "split_scores" / res.model / f"{split}_seed{seed}.parquet"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows[["id", "transform", "template_set", "label", "score"]].to_parquet(path, index=False)
+    print(f"  scored {len(rows):,} test rewrites -> {path.relative_to(res.root)}")
 
 
 def eval_rows(parts: dict[str, pd.DataFrame]) -> pd.DataFrame:
