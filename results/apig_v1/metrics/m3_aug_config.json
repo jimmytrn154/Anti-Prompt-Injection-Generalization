@@ -2,11 +2,11 @@
   "data": null,
   "out": null,
   "splits": [
-    "split_random",
-    "loso"
+    "split_random"
   ],
   "seeds": [
-    0
+    1,
+    2
   ],
   "model_name": "distilbert-base-uncased",
   "max_len": 512,
@@ -20,7 +20,7 @@
   "patience": 2,
   "device": null,
   "no_fp16": false,
-  "save_model": true,
+  "save_model": false,
   "force": false,
   "smoke": false,
   "augment": "data/processed/transforms_v1.parquet",
