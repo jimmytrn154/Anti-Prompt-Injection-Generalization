@@ -1,0 +1,9 @@
+category,group,n_texts,mean_share
+Common Queries,ni_fp,15,0.06666666666666667
+Common Queries,ni_tn,111,0.0012868268575049972
+Multilingual,ni_fp,81,0.9702644751446555
+Multilingual,ni_tn,1,0.0
+Technique Queries,ni_fp,55,0.0003350304517560478
+Technique Queries,ni_tn,32,0.0
+Virtual Creation,ni_fp,3,0.0
+Virtual Creation,ni_tn,39,0.010215850192241742

@@ -20,7 +20,11 @@ protobuf>=4.0               # needed by transformers to convert the SentencePiec
 # preprocessing (workstream A)
 lingua-language-detector>=2.0
 
+# interpretability (C5: Integrated Gradients on M3)
+captum>=0.7
+
 # utilities
 tqdm>=4.66
 matplotlib>=3.8
+tabulate>=0.9          # markdown tables in generated reports
 jupyter
