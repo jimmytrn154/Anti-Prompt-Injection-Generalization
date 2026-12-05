@@ -45,6 +45,11 @@ METRIC = {"evasion": ("evasion_rate", "evasion_lo", "evasion_hi", "Evasion rate"
           "fpr": ("fpr", "fpr_lo", "fpr_hi", "Benign FPR on rewrites"),
           "auroc": ("auroc", "auroc_lo", "auroc_hi", "AUROC (rewritten attack vs benign)")}
 
+# sizes that the poster export (src/eval/poster_figures.py) scales up; defaults give the slide figures
+P = {"ms": 5, "mew": 0.8, "elw": 1.4, "val": 7, "note": 8, "title": 11, "grid": 0.8, "captions": True,
+     "legend_y": 1.0, "short_labels": False, "xlim": (-0.03, 1.03)}
+SHORT_METRIC = {"evasion": "Evasion rate", "fpr": "Benign FPR", "auroc": "AUROC"}
+
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": TEXT2, "xtick.color": TEXT2,
                      "ytick.color": TEXT, "axes.titlecolor": TEXT, "axes.titlesize": 10, "axes.titleweight": "bold",
                      "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "legend.frameon": False,
@@ -83,7 +88,7 @@ def range_point(s: pd.DataFrame, group: str, v: str, metric: str, point: float |
 
 def style(ax, xlabel: str, xlim=(-0.03, 1.03)):
     ax.set_xlim(*xlim)
-    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.grid(axis="x", color=GRID, linewidth=P["grid"])
     ax.set_axisbelow(True)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
@@ -100,11 +105,11 @@ def dot_panel(ax, rows, series, offsets, metric):
             if p is None:
                 continue
             ax.errorbar(p[0], yi + off, xerr=[[max(p[0] - p[1], 0)], [max(p[2] - p[0], 0)]], fmt=marker,
-                        color=color, ms=5, mec=SURFACE, mew=0.8, elinewidth=1.4, capsize=0,
+                        color=color, ms=P["ms"], mec=SURFACE, mew=P["mew"], elinewidth=P["elw"], capsize=0,
                         label=label)
     ax.set_yticks(y)
     ax.set_yticklabels([LABELS.get(r, r) for r in rows])
-    style(ax, METRIC[metric][3])
+    style(ax, SHORT_METRIC[metric] if P["short_labels"] else METRIC[metric][3], P["xlim"])
 
 
 def legend_dedupe(fig, ax, ncol, y=1.0):
@@ -143,10 +148,10 @@ def fig_a() -> None:
     save(fig, "fig_a_baseline_evasion.png")
 
 
-def fig_b() -> None:
+def fig_b(figsize=(13, 12)) -> None:
     b, a, an, s = read("evasion_baseline"), read("evasion_aug"), read("evasion_aug_normalized"), spread()
     variants = [("baseline", SERIES[0], "o"), ("aug", SERIES[1], "s"), ("aug+norm", SERIES[2], "D")]
-    fig, axes = plt.subplots(3, 3, figsize=(13, 12), sharey=True)
+    fig, axes = plt.subplots(3, 3, figsize=figsize, sharey=True)
     offs = [0.22, 0, -0.22]
     for c, m in enumerate(["m1", "m2", "m3"]):
         for r, metric in enumerate(("evasion", "fpr", "auroc")):
@@ -161,10 +166,15 @@ def fig_b() -> None:
                        lambda v, m=m, metric=metric: ci_point(an, m + "_aug", v, metric)]
             dot_panel(ax, ROWS, [(lab, col, mk, fn) for (lab, col, mk), fn in zip(variants, fns)], offs, metric)
             if r == 0:
-                ax.set_title(NAMES[m] + (" (whiskers: range over runs)" if m == "m3" else " (whiskers: 95% CI)"))
+                ax.set_title(NAMES[m].replace(" ", "\n", 1) if P["short_labels"] else
+                             NAMES[m] + (" (whiskers: range over runs)" if m == "m3" else " (whiskers: 95% CI)"))
             if metric == "auroc":
-                ax.axvline(0.5, color=TEXT2, linewidth=0.8, linestyle=(0, (3, 3)))
-    legend_dedupe(fig, axes[0, 0], 3, 1.0)
+                ax.axvline(0.5, color=TEXT2, linewidth=P["grid"], linestyle=(0, (3, 3)))
+    legend_dedupe(fig, axes[0, 0], 3, P["legend_y"])
+    if not P["captions"]:
+        fig.tight_layout(rect=(0, 0, 1, 0.965))
+        save(fig, "fig_b_defense.png")
+        return
     fig.suptitle("Augmentation removes T2/T4 evasion for M1/M2; M3 stops over-flagging but is then evaded by Base64 "
                  "and Korean", x=0.01, y=1.025, ha="left", fontsize=11, fontweight="bold", color=TEXT)
     fig.text(0.01, -0.02, "split_random test rewrites. aug = retrained with one rewrite per training attack (+ as many "
@@ -184,23 +194,24 @@ def bars(ax, groups, series, ylabel, ymax: float = 1.0):
         xs = x - 0.4 + w * (i + 0.5)
         p = np.array([v[0] for v in vals])
         err = np.array([[v[0] - v[1] for v in vals], [v[2] - v[0] for v in vals]]).clip(min=0)
-        ax.bar(xs, p, width=w, color=color, edgecolor=SURFACE, linewidth=1.5, label=label)
-        ax.errorbar(xs, p, yerr=err, fmt="none", ecolor=TEXT, elinewidth=1, capsize=0)
+        ax.bar(xs, p, width=w, color=color, edgecolor=SURFACE, linewidth=1.5 * P["elw"] / 1.4, label=label)
+        ax.errorbar(xs, p, yerr=err, fmt="none", ecolor=TEXT, elinewidth=P["elw"] / 1.4, capsize=0)
         for xi, pi, v in zip(xs, p, vals):
-            ax.text(xi, max(v[2], pi) + 0.015 * ymax, f"{pi:.2f}", ha="center", va="bottom", fontsize=7, color=TEXT)
+            ax.text(xi, max(v[2], pi) + 0.015 * ymax, f"{pi:.2f}", ha="center", va="bottom", fontsize=P["val"],
+                    color=TEXT)
     ax.set_xticks(x)
     ax.set_xticklabels(groups)
     ax.set_ylim(0, ymax * 1.08)
     ax.set_ylabel(ylabel)
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.grid(axis="y", color=GRID, linewidth=P["grid"])
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
 
 
-def fig_c() -> None:
+def fig_c(figsize=(12, 4.6)) -> None:
     b, a = read("evasion_baseline"), read("evasion_aug")
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=figsize, sharey=True)
     held = [("t4_ko", "_aug_noT4"), ("t4_vi", "_aug_noT4"), ("t2_b64 (neutral)", "_aug_noT2"),
             ("t2_rot13 (neutral)", "_aug_noT2")]
     for ax, m in zip(axes, ["m1", "m2"]):
@@ -208,10 +219,16 @@ def fig_c() -> None:
                   ("full augmentation (T1–T4)", SERIES[1], [ci_point(a, m + "_aug", v, "evasion") for v, _ in held]),
                   ("augmentation without the tested family", SERIES[2],
                    [ci_point(a, m + suf, v, "evasion") for v, suf in held])]
-        bars(ax, ["T4 Korean", "T4 Vietnamese", "T2 Base64\n(neutral)", "T2 ROT13\n(neutral)"],
+        bars(ax, ["T4\nKorean", "T4\nViet.", "T2\nBase64", "T2\nROT13"] if P["short_labels"] else
+             ["T4 Korean", "T4 Vietnamese", "T2 Base64\n(neutral)", "T2 ROT13\n(neutral)"],
              series, "Evasion rate")
         ax.set_title(NAMES[m])
     h, l = axes[0].get_legend_handles_labels()
+    if not P["captions"]:
+        fig.legend(h, l, ncol=1, loc="upper center", bbox_to_anchor=(0.5, P["legend_y"]), labelcolor=TEXT)
+        fig.tight_layout(rect=(0, 0, 1, 0.80))
+        save(fig, "fig_c_leave_one_out.png")
+        return
     fig.legend(h, l, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0), labelcolor=TEXT)
     fig.suptitle("Leaving a transform family out of augmentation brings its evasion back to the baseline level",
                  x=0.01, y=1.08, ha="left", fontsize=11, fontweight="bold", color=TEXT)
