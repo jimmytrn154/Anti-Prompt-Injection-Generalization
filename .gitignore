@@ -12,6 +12,9 @@ reports/labeling/
 # --- results from FAKE labels must never be shared ---
 results/*FAKE*/
 
+# --- Integrated Gradients examples contain dataset text (team only) ---
+results/**/ig/*_local.html
+
 # --- model files and caches ---
 /models/
 results/**/models/

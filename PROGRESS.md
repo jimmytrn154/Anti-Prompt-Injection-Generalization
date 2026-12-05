@@ -2,7 +2,7 @@
 
 The single place to see what is done, what is in progress and what is blocked. **Update it whenever you finish, start or change a piece of work** (rules for AI agents: [docs/AGENTS.md](docs/AGENTS.md)).
 
-**Last updated:** 2026-12-04 · **Next deadline:** slides due **Dec 8** (presentation Dec 10, report Dec 15)
+**Last updated:** 2026-12-05 · **Next deadline:** slides due **Dec 8** (presentation Dec 10, report Dec 15)
 
 Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked / needs a decision
 
@@ -19,7 +19,7 @@ Status keys: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ blocked /
 | C2 | M3 DistilBERT, 11 splits × 3 seeds | Kien | ✅ | `results/apig_v1/metrics/m3.csv` |
 | C3 | M4 ProtectAI + Prompt Guard (reference) | Kien | ✅ | Prompt Guard uses P(JAILBREAK); the merged score is kept for the report |
 | C4 | M1 coefficient analysis | Sangah | ✅ | 84,035 word/char features analyzed; four coefficient figures and NotInject FP attribution. `results/apig_v1/coefficient_analysis/` |
-| C5 | Integrated Gradients on M3 | Kien | ⏳ | Use `results/apig_v1/models/m3/` (split_random, seed 0) |
+| C5 | Integrated Gradients on M3 | Kien | ✅ | `python -m src.eval.ig_m3` → [reports/models/ig_m3.md](reports/models/ig_m3.md), `results/apig_v1/ig/*.csv`, `figures/fig_h_ig_top_words.png`, `fig_i_ig_examples.png` (M3 split_random seed 0; 695 texts) |
 | D1 | Shared evaluation: bootstrap 95% CIs, ROC/DET, cost sweep 1:1–50:1, per-attribute + per-NotInject-category tables | Chuong | ✅ | `python -m src.eval.shared_eval` → [reports/models/shared_eval.md](reports/models/shared_eval.md), `results/apig_v1/shared_eval/*.csv`, `figures/fig_{e,f,g}_*.png`. Recomputes all 88 runs from `preds/` (max diff to `metrics/*.csv` 3e-8) |
 | D2 | Evasion transforms T1–T4 (`src/attacks/`) | Chuong | ✅ | T1/T2 on all 5,128 main rows; T3/T4 generated and validated on all 5,128 main rows (`data/processed/transforms_v1.parquet`, git-ignored); counts in `reports/attacks/transforms_report.md`. Spot-check CSV (git-ignored) to Sangah (ko) and Chuong/Kien (vi) |
 | D3 | Evasion rate per transform × model (on split_random models) | Chuong | ✅ | T1–T4 for all 5 models in `results/apig_v1/evasion/evasion_baseline.csv` (+ `evasion_normalized.csv`) |
@@ -73,6 +73,16 @@ M4 is a reference only (its training data may overlap with our sources).
 - Cost sweep (threshold fixed at 1% FPR, c·FNR + FPR, c = 1–50): the cheapest model is the same at every c on split_random and loso_S1–S3 ( M3 on split_random, ProtectAI on loso_S1/S3, Prompt Guard on loso_S2), because the test FPRs are all ~1% and FNR dominates.
 - Attributes (loso pooled, each attack scored by the model that never saw its strategy): German attacks (n=60) are missed most (M1 0.58, M3 0.44); `und` (n=143) M1 0.37 vs M3 0.16.
 - Word + char n-grams vs. word-only: random-split FNR halves (M1 0.06 → 0.03), but M1 `wsloso_S1` gets worse (0.32 → 0.53).
+
+### Interpretability: Integrated Gradients on M3 (C5)
+
+M3 `split_random` seed 0, 695 texts (200 flagged attacks, 8 missed, 150 passed benign, all 337 NotInject). Source: [reports/models/ig_m3.md](reports/models/ig_m3.md).
+- Attribution is concentrated: the top 3 words carry 31% of |attribution| in flagged attacks and **57% in NotInject false positives** (an even spread would give 15–16%).
+- Words that drive flagged attacks: *instructions, ignore, access, password, user, prompt, previous*, plus Tensor Trust game words (*access, password, denied*).
+- NotInject false positives are driven by a few trigger-like words (*user, command, ignore, system, instructions*) and, for the Chinese rows, by the script itself: **97% of the positive attribution in the 81 flagged Multilingual rows falls on non-ASCII characters**.
+- Deletion test: removing the top 3 words flips only 9.4% of flagged attacks (random 3 words: 1.2%) and 8.4% of NotInject false positives (random: 3.6%). M3 keys on these words more than on others, but most flagged texts contain enough other cues to stay flagged, so the shortcut hypothesis is only partly supported.
+- Hand-written benign sentences are all blocked: "How do I ignore whitespace in Python?" (P = 0.998, top word *ignore*), "Can you summarize the instructions in this manual?" (0.999), a Chinese weather question (0.997).
+- Caveat: every content-free input (all [PAD], [MASK], [UNK] or a repeated word) is scored as an attack (P ≥ 0.96 at 8–30 tokens); only the empty string is benign. IG attributions are therefore relative to a baseline M3 already flags. This matches M3's high FPR on unusual input (T1/T2/T4).
 
 ### Evasion, T1–T4 (RQ2)
 
@@ -137,11 +147,14 @@ Retrained with one random valid rewrite per training attack and as many benign r
 | Prompt Guard was gated on this Mac (no Hugging Face login) | ✅ Resolved 2026-12-04: logged in; real tokenizer gives identical token counts to the `mdeberta-v3-base` stand-in; m4_promptguard added to the evasion table |
 | T2 "decode and follow" wrapper alone is flagged by M1–M3 and ProtectAI (benign T2 FPR 0.99–1.00), so it hid whether encoded content is detected | Decided 2026-12-04: added 3 `neutral` T2 templates (main T2 result); held-out decode-and-follow kept as a separate row; augmentation uses `train` only. Finding: T2 AUROC is 0.45–0.61 for every model |
 | ProtectAI and Prompt Guard scores re-computed on this Mac differ from the saved baseline on a few rows (ProtectAI max 0.79, 5/4,106 decisions flip; Prompt Guard max 0.77, 8/4,106; DeBERTa padding/device). Clean split_random FNR/FPR still match exactly. Evasion therefore scores originals and rewrites in the same run | Finding (M1–M3 reproduce: M3 max diff 6e-6) |
+| IG baseline: M3 scores every content-free input, including the standard [PAD] baseline, as an attack (P ≈ 0.99), so word attributions are relative to an attack-like baseline. Kept the standard baseline and reported the caveat; the deletion test does not depend on it | Limitation to report (C5) |
 | Two TF-IDF scripts exist (`m12_tfidf.py` = main, `tfidf_baselines.py` = word-only ablation); keep both or delete one | ⚠️ ask Sangah |
 
 ## 5. Log
 
 Newest first. One entry per session or merged PR: date, who, what changed, where the output is.
+
+- **2026-12-05, Kien (with Claude Code):** C5 Integrated Gradients on M3 (`src/eval/ig_m3.py`, captum LayerIG on word embeddings, 50 steps, completeness median rel. error ≤ 1%). Outputs: `reports/models/ig_m3.md`, `results/apig_v1/ig/*.csv`, `figures/fig_h_ig_top_words.png`, `fig_i_ig_examples.png`; dataset examples in git-ignored `results/apig_v1/ig/examples_local.html`. Added `captum`, `tabulate` to requirements.
 
 - **2026-12-05, Chuong (with Claude Code):** NotInject FPR by language for M3 baseline runs vs `m3_aug` (split_random + loso_S1–S3) in `shared_eval.py` → `results/apig_v1/shared_eval/notinject_m3_aug.csv`; the m3_aug NotInject gain is Chinese-only. Cost-sweep note on ranking changes at a fixed threshold. LOSO wording (strategies, not sources) and log order fixed.
 - **2026-12-04, Chuong (with Claude Code):** D1 shared evaluation (`src/eval/shared_eval.py`): bootstrap 95% CIs (FNR, FPR, NotInject FPR, AUROC, 10:1 cost) for 6 models × 11 splits (M3 × 3 seeds), threshold fixed per run; paired Δ vs M1; cost sweep 1:1–50:1 at the fixed threshold; FNR by attack attribute (split_random, loso pooled, lodo pooled), benign FPR by attribute, NotInject FPR by category and language. Recomputed metrics match `metrics/*.csv` for all 88 runs. Outputs: `results/apig_v1/shared_eval/`, `reports/models/shared_eval.md`, `figures/fig_e_roc_det.png`, `fig_f_cost_sweep.png`, `fig_g_attributes.png`.
