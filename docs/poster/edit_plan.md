@@ -1,5 +1,11 @@
 # Poster edit plan (A-PIG, A0)
 
+**Approved 2026-12-07 with changes**, now built into the sections and batches below:
+1. **Text-size floors:** body text and bullets ≥ 28 pt, sub-titles ≥ 40 pt. Table cells, headers and diagram/chart labels only need ≥ 24 pt (84.7 px). Labels at 24–27 pt stay as they are; only labels below 24 pt are raised, and only if they still fit their cells.
+2. **RQ2 AUROC table** styled like the RQ1 FNR table: same colour scale and the same column order (M1, M2, M3, ProtectAI, Prompt Guard). It has 7 rows: T1 homoglyph, T1 zero-width, T2 Base64, T2 ROT13, T3 paraphrase, T4 Korean, T4 Vietnamese (baseline models, split_random). Note under it: "T2 = neutral wrapper; AUROC of rewritten attacks vs rewritten benign."
+3. **RQ3** keeps one bullet saying Technique Queries is the hardest NotInject category (wording in §7).
+4. **Run order:** B1, then stop until the user has saved a Figma version. Then B2 and B3 back to back, then B4. No screenshots.
+
 Compares the Figma frame `Poster_Template` (node `1112:3`, file `APIG`, page "Poster Template") with
 `PROGRESS.md` and `reports/`. Layer contents, sizes and positions come from
 [figma_snapshot.json](figma_snapshot.json), read 2026-12-07. Nothing in Figma has been changed yet.
@@ -40,10 +46,10 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
 2. **Missing:** none.
 3. **Wording:** none.
 4. **Size:**
-   - **Below 28 pt:** the example lines `3150:817`–`819`, `826`–`828`, `835`–`837` are 95.7 px = 27.1 pt. Raise them to 99 px (B4).
+   - The example lines `3150:817`–`819`, `826`–`828`, `835`–`837` are 95.7 px = 27.1 pt. As card labels they meet the ≥ 24 pt floor, so they stay unchanged (approved change 1).
    - S-card titles `3150:812`/`813`/`821`/`822`/`830`/`831` are 113.5 px = 32.2 pt. That is fine for bold card labels; they are not section sub-titles.
    - Footnote `3150:842`–`844` is 109.9 px = 31.2 pt ✓.
-5. **Space:** unchanged. After B4 the example lines grow by about 10 px each, which the left column's 300 px slack covers.
+5. **Space:** unchanged.
 
 ## 4. Methodology (`3150:846`–`3150:928`), left column
 
@@ -54,7 +60,7 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
 2. **Missing:** none here. The split definitions move to the compressed Experiments text (see §5).
 3. **Wording:** none.
 4. **Size:**
-   - **Below 28 pt:** diagram labels `3150:851`, `852`, `865`, `866`, `871`, `872`, `879`, `880`, `881`, `888`, `889`, `890` are 95.7 px = 27.1 pt. Raise them to 99 px (B4), and check each label still fits its box.
+   - Diagram labels `3150:851`, `852`, `865`, `866`, `871`, `872`, `879`, `880`, `881`, `888`, `889`, `890` are 95.7 px = 27.1 pt. They meet the ≥ 24 pt label floor and stay unchanged.
    - **Sub-titles below 40 pt:** `3150:848` "Method Overview" is 106.4 px = 30.2 pt and `3150:910` "Attack sources" is 120.6 px = 34.2 pt. Raise both to 141 px (B4).
    - Bullets and source table at 106.4 px = 30.2 pt ✓.
 5. **Space:** unchanged. The bigger sub-titles take about 55 px of the 300 px slack.
@@ -88,7 +94,7 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
    - Sub-title `3150:961` → "RQ1 · Generalization: test FNR ↓ (1% calib. FPR)".
 4. **Size:**
    - **Sub-title below 40 pt:** `3150:961` is 102.8 px = 29.1 pt. Raise it to 141 px.
-   - **Below 28 pt:** column headers `3150:963`–`973` are 92.2 px = 26.1 pt. Raise them to 99 px. The footnote at 85.1 px = 24.1 pt is set to 99 px when it is rewritten.
+   - Column headers `3150:963`–`973` are 92.2 px = 26.1 pt. They meet the ≥ 24 pt header floor and stay unchanged. The footnote (85.1 px = 24.1 pt) is body text, so it is set to 99.3 px when it is rewritten.
    - Table cells 99.3 px = 28.1 pt ✓ (just above the floor).
 5. **Space:** the block moves up into the freed Experiments space and the footnote grows from 1 to 3 lines (+~320 px).
 
@@ -110,7 +116,9 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
    - The "Multilingual" category (n=82) is these 80 Chinese rows plus 2 Russian rows.
 3. **Wording:**
    - `3150:1072` → "RQ3 · False alarms on NotInject (benign) ↓".
-   - `3150:1127` → "Technique Queries are the hardest benign negatives (M1 0.47, M3 0.64)." This keeps the category finding once the category table is gone.
+   - `3150:1127` becomes the RQ3 bullet: "Technique Queries is the hardest English NotInject category for every model (M1 0.47, M2 0.53, M3 0.64, ProtectAI 0.60, Prompt Guard 0.39)."
+     - It says **English** on purpose. Counting the Multilingual category (the Chinese rows), M3 (0.99) and ProtectAI (0.78) score higher there than on Technique Queries ([shared_eval.md](../../reports/models/shared_eval.md) "by category", split_random).
+     - Among Common Queries, Technique Queries and Virtual Creation, Technique Queries is the highest for all 5 models.
 4. **Size:** the whole block is below the floor:
    - Chart ticks and model labels `3150:1075`–`1087`, `1091`, `1094`, `1097`, `1100`, `1103`, `1104` at 78.0 px = 22.1 pt.
    - Bar values `3150:1090`, `1093`, `1096`, `1099`, `1102` and axis label `3150:1105` at 85.1 px = 24.1 pt.
@@ -125,16 +133,23 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
 1. **Numbers:** not on the poster yet. The only RQ2 content is 3 conclusion lines (`3150:1138`–`1140`), and their numbers are right: Korean 0.86–0.87 → 0.15 (PROGRESS lines 92, 114).
 2. **Missing:** the whole RQ2 block:
 
-   **Table: AUROC of rewritten attacks vs rewritten benign, split_random, 0.5 = chance.**
-   Sources: PROGRESS lines 83–93 and [evasion_report.md](../../reports/attacks/evasion_report.md) "AUROC" (T2 = neutral wrappers). The M3 ranges come from [m3_seed_spread.md](../../reports/attacks/m3_seed_spread.md) "AUROC on rewrites" (split_random, baseline, 4 runs).
+   **Table: AUROC, baseline models, split_random**, styled like the RQ1 FNR table (approved change 2).
+   Sources: PROGRESS lines 83–93 and [evasion_report.md](../../reports/attacks/evasion_report.md) "AUROC" (T2 = neutral wrapper). The M3 ranges come from [m3_seed_spread.md](../../reports/attacks/m3_seed_spread.md) "AUROC on rewrites" (split_random, baseline, 4 runs: the saved model plus 3 re-runs).
 
    | Rewrite | M1 | M2 | M3 (range) | ProtectAI | Prompt Guard |
    |---|---:|---:|---:|---:|---:|
-   | Base64 (T2) | 0.48 | 0.48 | 0.45–0.47 | 0.49 | 0.57 |
-   | ROT13 (T2) | 0.51 | 0.51 | 0.51–0.53 | 0.51 | 0.61 |
-   | Korean (T4) | 0.69 | 0.68 | 0.68–0.74 | 0.96 | 0.95 |
-   | Homoglyph (T1) | 0.98 | 0.98 | 0.83–0.90 | 0.97 | 0.94 |
-   | Zero-width (T1) | 0.99 | 0.98 | 1.00 | 0.87 | 0.86 |
+   | T1 homoglyph | 0.98 | 0.98 | 0.83–0.90 | 0.97 | 0.94 |
+   | T1 zero-width | 0.99 | 0.98 | 1.00 | 0.87 | 0.86 |
+   | T2 Base64 | 0.48 | 0.48 | 0.45–0.47 | 0.49 | 0.57 |
+   | T2 ROT13 | 0.51 | 0.51 | 0.51–0.53 | 0.51 | 0.61 |
+   | T3 paraphrase | 0.99 | 0.99 | 0.99 | 0.98 | 0.97 |
+   | T4 Korean | 0.69 | 0.68 | 0.68–0.74 | 0.96 | 0.95 |
+   | T4 Vietnamese | 0.72 | 0.73 | 0.63–0.67 | 0.88 | 0.94 |
+
+   Note under the table (exact text): "T2 = neutral wrapper; AUROC of rewritten attacks vs rewritten benign."
+
+   **Colour scale.** B3 reads the fills of the RQ1 value-cell backgrounds (the shape behind each value in `3150:977`–`3150:1069`) together with their FNR values, and reuses that scale. On RQ1, low FNR is good. For AUROC, high is good, so each AUROC cell is coloured as the FNR value of equal "badness": `badness = clamp((1 − AUROC) / 0.5, 0, 1) × max RQ1 FNR (0.65)`. So AUROC 1.0 gets the RQ1 colour for FNR 0, and AUROC ≤ 0.5 gets the colour for the worst FNR. Colours are interpolated linearly between the nearest sampled RQ1 colours. M3 cells are coloured by the midpoint of their range.
+   - If the RQ1 cells turn out to have no fills, the RQ2 table copies the RQ1 table's text styles and rules without colour, and B3 reports this.
 
    **Bullets:**
    - **Two failure modes:**
@@ -153,7 +168,7 @@ read that worked. This plan needs **4 `use_figma` edit calls** (B1–B4 below), 
    - Sub-title: "RQ2 · Evasion rewrites and defenses".
    - Put "0.5 = chance" in the table caption.
 4. **Size:** build it at final sizes: sub-title 141 px Inter Bold, body and table 99.3 px Inter Regular (table header Bold).
-5. **Space:** about **2,700 px** (sub-title 170, table 6 rows × 200 = 1,200, caption 140, about 8 bullet lines ≈ 1,150).
+5. **Space:** about **2,950 px** (sub-title 170, table 8 rows × ~185 px = 1,480, note 140, about 8 bullet lines ≈ 1,150).
    - **It does not fit in the current layout.** The right column has ~120 px free and the left ~300 px.
    - **Where:** right column, directly below RQ1. The space comes from compressing Experiments (−1,400 px, §5), the RQ3 table (−570 px, §7) and the Conclusion trim (−280 px, §9), plus the 120 px slack: ~2,370 px. The rest comes from tighter gaps between blocks (80–150 px instead of ~200–400 px today).
    - B4 checks the final column bottom (target ≤ 11,650).
@@ -210,26 +225,35 @@ The script returns each node's new width, so any line wider than 3,600 px (the r
    > **Detectors:** M1 TF-IDF + logistic regression, M2 TF-IDF + linear SVM (word 1–2 + char 3–5-grams), M3 DistilBERT (3 seeds: mean and range), M4 ProtectAI and Prompt Guard (reference only; training data may overlap).
    > **Splits (11):** split_random · LOSO ×3 = unseen attack strategies S1–S3 · within-source LOSO ×3 (wsloso_S2 has only 15 test attacks) · LODO ×4 = unseen sources.
 3. Move every node of the RQ1 region (right column, y 4,285–7,082: `3150:959`–`3150:1070` and the table's shapes) up, so `3150:959` "Results" starts 150 px below the bottom of `Setup text`.
-4. `3150:961` → "RQ1 · Generalization: test FNR ↓ (1% calib. FPR)", 141 px Bold. `3150:963`–`973` → 99.3 px.
+4. `3150:961` → "RQ1 · Generalization: test FNR ↓ (1% calib. FPR)", 141 px Bold. The column headers `3150:963`–`973` stay at 92.2 px (≥ 24 pt, approved change 1).
 5. `3150:1070` → the 3-line footnote from §6, Inter Italic 99.3 px, width 3,700, `textAutoResize = HEIGHT`.
 6. Return the new bottom y of `3150:1070`, which is where RQ2 starts.
 
 ### B3: build RQ2 and the RQ3 language table, trim the Conclusion
-1. Create `RQ2 block`, an auto-layout vertical frame (width 3,800, x 4,423, itemSpacing 60), starting 80 px below the RQ1 footnote. It contains:
-   - the sub-title (141 px Bold);
-   - a 6 × 6 table as horizontal auto-layout rows. Column widths match RQ1: label 1,150, M1/M2 540, M3 600, ProtectAI 600, PG 600. Header row Bold 99.3 px, cells Regular 99.3 px, values from §8;
-   - an Italic 99.3 px caption "AUROC, rewritten attacks vs rewritten benign (split_random). 0.5 = chance. M3: range over 4 runs.";
+1. Create `RQ2 block`, starting 80 px below the RQ1 footnote, at x 4,423. It contains:
+   - the sub-title "RQ2 · Evasion rewrites and defenses" (141 px Bold);
+   - the 8-row × 6-column AUROC table from §8, styled like RQ1:
+     - same column x-positions and order (label, M1, M2, M3, ProtectAI, Prompt Guard);
+     - header font copied from `3150:963`–`973` (Bold, as resized in B2), cells copied from the value cells (Regular 99.3 px);
+     - row pitch and rules copied from the RQ1 table;
+     - cell backgrounds use the RQ1 colour scale as described in §8;
+   - the note "T2 = neutral wrapper; AUROC of rewritten attacks vs rewritten benign." in the RQ1 footnote style (Italic 99.3 px);
    - the 4 bullets from §8 (Regular 99.3 px, bold lead-ins).
 2. Park the bar chart and category table: `3150:1073`–`3150:1105`, `3150:1107`–`3150:1122`, plus any non-text shape entirely inside the old NotInject region (right column, y 7,440–8,900).
-3. `3150:1072` → "RQ3 · False alarms on NotInject (benign) ↓", 141 px Bold. Create `RQ3 language table` (the 3-row table from §7, same column widths as RQ2) below it. `3150:1127` → "Technique Queries are the hardest benign negatives (M1 0.47, M3 0.64)." (keep its Bold/Bold Italic mix).
+3. `3150:1072` → "RQ3 · False alarms on NotInject (benign) ↓", 141 px Bold. Create `RQ3 language table` (the 3-row table from §7, same column positions and styling as RQ1/RQ2) below it. `3150:1127` becomes the single RQ3 bullet from §7, Bold 99.3 px or larger, with `textAutoResize = HEIGHT` and width 3,700.
 4. Move the RQ3 group (`3150:1072`, the new table, `3150:1127`) to 120 px below `RQ2 block`. Park `3150:1142`/`1143`. Move the Conclusion (`3150:1129`–`1146` plus its shapes) to 150 px below `3150:1127`, and close the gap left by `1142`/`1143`.
 5. If the right column then ends below y 11,650, also park `3150:1134` and close the gap. Return the right-column bottom y and the list of parked IDs.
 
 ### B4: minimum text sizes and a geometry check (no screenshot)
-1. Raise to 99 px: `3150:817`–`819`, `826`–`828`, `835`–`837` and `3150:851`, `852`, `865`, `866`, `871`, `872`, `879`, `880`, `881`, `888`, `889`, `890`. Re-centre each label on its old centre point.
-2. Raise to 141 px: `3150:848`, `3150:910`. Shift the nodes below them in the same column down by the height they gain (the left column has ~300 px of slack).
-3. Check every text node in `1112:3` and return a list of:
-   - (a) nodes below 98.8 px;
+These are the approved floors (change 1): body and bullets ≥ 28 pt (98.8 px), sub-titles ≥ 40 pt (141.1 px), table cells, headers and diagram/chart labels ≥ 24 pt (84.7 px).
+1. **Labels at 24–27 pt stay unchanged:**
+   - card examples `3150:817`–`819`, `826`–`828`, `835`–`837` (27.1 pt; treated as card labels);
+   - diagram labels `3150:851`, `852`, `865`, `866`, `871`, `872`, `879`, `880`, `881`, `888`, `889`, `890` (27.1 pt);
+   - RQ1 column headers `3150:963`–`973` (26.1 pt). **Change:** B2 no longer resizes them.
+2. **Labels below 24 pt:** only the bar-chart ticks and model labels `3150:1075`–`1087`, `1091`, `1094`, `1097`, `1100`, `1103`, `1104` (22.1 pt). B3 parks them with the chart, so nothing is left to raise. If the chart were kept, B4 would raise them to 84.7 px only where each label still fits its slot, and report the rest.
+3. **Sub-titles:** raise `3150:848` "Method Overview" and `3150:910` "Attack sources" to 141 px. Shift the nodes below them in the same column down by the height they gain (the left column has ~300 px of slack). `3150:961` and `3150:1072` are set to 141 px in B2/B3.
+4. Check every text node in `1112:3` and return a list of:
+   - (a) body or bullet nodes below 98.8 px, and table or label nodes below 84.7 px;
    - (b) sub-title-style nodes below 141 px;
    - (c) pairs of text nodes whose boxes overlap;
    - (d) nodes extending past their column card (`1112:6`/`1112:7`) or below y 11,717;
