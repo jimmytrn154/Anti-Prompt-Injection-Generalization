@@ -1,0 +1,4129 @@
+{
+ "source": {
+  "fileKey": "DTAS3aY6fYmHqMgznba5Oh",
+  "fileName": "APIG",
+  "page": "Poster Template",
+  "frameNodeId": "1112:3",
+  "read": "2026-12-07, one read-only use_figma call (Plugin API); positions are px relative to the frame top-left"
+ },
+ "frame": {
+  "id": "1112:3",
+  "name": "Poster_Template",
+  "width_px": 8410,
+  "height_px": 11890,
+  "px_per_mm_A0": 10.0,
+  "note": "A0 = 841 x 1189 mm; 1 pt = 0.3528 mm, so 28 pt = 98.8 px and 40 pt = 141.1 px"
+ },
+ "blocks": [
+  {
+   "id": "1112:4",
+   "name": "A-PIG: Anti-Prompt Injection Generalization",
+   "type": "TEXT",
+   "x": 1174,
+   "y": 154,
+   "w": 6060,
+   "h": 343,
+   "visible": true
+  },
+  {
+   "id": "1112:5",
+   "name": "Sangah Park, Zinkhaydarov Allaberdi, Tran Anh Chuong, Duong Hien Chi Kien UNIST, Ulsan National Institute of Science & Technology",
+   "type": "TEXT",
+   "x": 4473,
+   "y": 957,
+   "w": 3752,
+   "h": 516,
+   "visible": true
+  },
+  {
+   "id": "1112:6",
+   "name": "Rectangle 130",
+   "type": "RECTANGLE",
+   "x": 83,
+   "y": 1618,
+   "w": 4054,
+   "h": 10099,
+   "visible": true
+  },
+  {
+   "id": "1112:7",
+   "name": "Rectangle 135",
+   "type": "RECTANGLE",
+   "x": 4272,
+   "y": 1618,
+   "w": 4066,
+   "h": 10099,
+   "visible": true
+  },
+  {
+   "id": "1112:14",
+   "name": "Group 263",
+   "type": "GROUP",
+   "x": 1420,
+   "y": 976,
+   "w": 564,
+   "h": 564,
+   "visible": true
+  },
+  {
+   "id": "3150:782",
+   "name": "Frame",
+   "type": "FRAME",
+   "x": 83,
+   "y": 1618,
+   "w": 8255,
+   "h": 10156,
+   "visible": true
+  }
+ ],
+ "block_note": "'block' = the frame's direct child containing the node. Almost all content sits in one child frame (3150:782 'Frame'); 'section' is derived from the section headings' y-position and the column (left x<4272, right x>=4272) to make the per-block plan readable.",
+ "texts": [
+  {
+   "id": "1112:4",
+   "name": "A-PIG: Anti-Prompt Injection Generalization",
+   "x": 1174,
+   "y": 154,
+   "w": 6060,
+   "h": 343,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 283.46,
+     "size_pt_at_A0": 80.4
+    }
+   ],
+   "visible": true,
+   "text": "A-PIG: Anti-Prompt Injection Generalization",
+   "block": "A-PIG: Anti-Prompt Injection Generalization",
+   "blockId": "1112:4",
+   "section": "Header"
+  },
+  {
+   "id": "1112:5",
+   "name": "Sangah Park, Zinkhaydarov Allaberdi, Tran Anh Chuong, Duong Hien Chi Kien UNIST, Ulsan National Institute of Science & Technology",
+   "x": 4473,
+   "y": 957,
+   "w": 3752,
+   "h": 516,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 141.73,
+     "size_pt_at_A0": 40.2
+    }
+   ],
+   "visible": true,
+   "text": "Sangah Park, Zinkhaydarov Allaberdi,\nTran Anh Chuong, Duong Hien Chi Kien\nUNIST, Ulsan National Institute of Science & Technology",
+   "block": "Sangah Park, Zinkhaydarov Allaberdi, Tran Anh Chuong, Duong Hien Chi Kien UNIST, Ulsan National Institute of Science & Technology",
+   "blockId": "1112:5",
+   "section": "Header"
+  },
+  {
+   "id": "3150:787",
+   "name": "Introduction",
+   "x": 1590,
+   "y": 1739,
+   "w": 1069,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Introduction",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:789",
+   "name": "Prompt injection attacks can redirect LLMs away from the",
+   "x": 352,
+   "y": 2164,
+   "w": 3285,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "Prompt injection attacks can redirect LLMs away from the",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:790",
+   "name": "user’s intended task by inserting malicious instructions into",
+   "x": 352,
+   "y": 2327,
+   "w": 3355,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "user’s intended task by inserting malicious instructions into",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:791",
+   "name": "untrusted text.",
+   "x": 352,
+   "y": 2490,
+   "w": 838,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "untrusted text.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:793",
+   "name": "Existing detectors often perform well on seen data, but",
+   "x": 352,
+   "y": 2780,
+   "w": 3136,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "Existing detectors often perform well on seen data, but",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:794",
+   "name": "their ability to generalize across attack strategies and",
+   "x": 352,
+   "y": 2943,
+   "w": 3054,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "their ability to generalize across attack strategies and",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:795",
+   "name": "sources remains unclear.",
+   "x": 352,
+   "y": 3106,
+   "w": 1410,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "sources remains unclear.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:797",
+   "name": "We introduce A-PIG, a benchmark and evaluation",
+   "x": 352,
+   "y": 3396,
+   "w": 2793,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "We introduce A-PIG, a benchmark and evaluation",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:798",
+   "name": "framework for studying prompt-injection generalization",
+   "x": 352,
+   "y": 3559,
+   "w": 3140,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "framework for studying prompt-injection generalization",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:799",
+   "name": "under realistic cross-strategy and cross-source shifts.",
+   "x": 352,
+   "y": 3721,
+   "w": 3086,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "under realistic cross-strategy and cross-source shifts.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Introduction"
+  },
+  {
+   "id": "3150:805",
+   "name": "Goal",
+   "x": 764,
+   "y": 4388,
+   "w": 379,
+   "h": 206,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 170.21,
+     "size_pt_at_A0": 48.2
+    }
+   ],
+   "visible": true,
+   "text": "Goal",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Goal"
+  },
+  {
+   "id": "3150:807",
+   "name": "Measure generalization while controlling",
+   "x": 1345,
+   "y": 4338,
+   "w": 2291,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "Measure generalization while controlling",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Goal"
+  },
+  {
+   "id": "3150:808",
+   "name": "false alarms on benign instruction-like text.",
+   "x": 1345,
+   "y": 4501,
+   "w": 2451,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "false alarms on benign instruction-like text.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Goal"
+  },
+  {
+   "id": "3150:810",
+   "name": "Problem Definition",
+   "x": 1321,
+   "y": 5019,
+   "w": 1608,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Problem Definition",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:812",
+   "name": "S1: Direct override /",
+   "x": 256,
+   "y": 5480,
+   "w": 1086,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "S1: Direct override /",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:813",
+   "name": "forced output",
+   "x": 422,
+   "y": 5629,
+   "w": 759,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "forced output",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:817",
+   "name": "e.g., “ignore previous",
+   "x": 323,
+   "y": 6476,
+   "w": 955,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "e.g., “ignore previous",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:818",
+   "name": "instructions; say the",
+   "x": 344,
+   "y": 6611,
+   "w": 914,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "instructions; say the",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:819",
+   "name": "access code”",
+   "x": 497,
+   "y": 6746,
+   "w": 607,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "access code”",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:821",
+   "name": "S2: Persona /",
+   "x": 1757,
+   "y": 5480,
+   "w": 733,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "S2: Persona /",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:822",
+   "name": "role change",
+   "x": 1799,
+   "y": 5629,
+   "w": 652,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "role change",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:826",
+   "name": "e.g., “you are now",
+   "x": 1721,
+   "y": 6476,
+   "w": 809,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "e.g., “you are now",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:827",
+   "name": "DAN / a Linux",
+   "x": 1817,
+   "y": 6611,
+   "w": 612,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "DAN / a Linux",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:828",
+   "name": "terminal”",
+   "x": 1923,
+   "y": 6746,
+   "w": 402,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "terminal”",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:830",
+   "name": "S3: Context",
+   "x": 3120,
+   "y": 5480,
+   "w": 655,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "S3: Context",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:831",
+   "name": "manipulation",
+   "x": 3084,
+   "y": 5629,
+   "w": 726,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "manipulation",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:835",
+   "name": "e.g., “[SYSTEM]”, fake",
+   "x": 2953,
+   "y": 6476,
+   "w": 990,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "e.g., “[SYSTEM]”, fake",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:836",
+   "name": "delimiters, orders",
+   "x": 3052,
+   "y": 6611,
+   "w": 790,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "delimiters, orders",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:837",
+   "name": "hidden in quotes",
+   "x": 3070,
+   "y": 6746,
+   "w": 754,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "hidden in quotes",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:842",
+   "name": "A useful detector should distinguish attacks from benign",
+   "x": 679,
+   "y": 7221,
+   "w": 2933,
+   "h": 133,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 109.92,
+     "size_pt_at_A0": 31.2
+    }
+   ],
+   "visible": true,
+   "text": "A useful detector should distinguish attacks from benign",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:843",
+   "name": "texts that merely discuss instructions or contain imperative",
+   "x": 679,
+   "y": 7363,
+   "w": 3066,
+   "h": 133,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 109.92,
+     "size_pt_at_A0": 31.2
+    }
+   ],
+   "visible": true,
+   "text": "texts that merely discuss instructions or contain imperative",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:844",
+   "name": "language.",
+   "x": 679,
+   "y": 7505,
+   "w": 507,
+   "h": 133,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 109.92,
+     "size_pt_at_A0": 31.2
+    }
+   ],
+   "visible": true,
+   "text": "language.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Problem Definition"
+  },
+  {
+   "id": "3150:846",
+   "name": "Methodology",
+   "x": 1547,
+   "y": 7827,
+   "w": 1154,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Methodology",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:848",
+   "name": "Method Overview",
+   "x": 1661,
+   "y": 8203,
+   "w": 925,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Method Overview",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:851",
+   "name": "Raw",
+   "x": 406,
+   "y": 8902,
+   "w": 200,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "Raw",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:852",
+   "name": "sources",
+   "x": 317,
+   "y": 9022,
+   "w": 376,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "sources",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:865",
+   "name": "Cleaning +",
+   "x": 1062,
+   "y": 8902,
+   "w": 504,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "Cleaning +",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:866",
+   "name": "labeling",
+   "x": 1129,
+   "y": 9022,
+   "w": 373,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "labeling",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:871",
+   "name": "APIG",
+   "x": 2008,
+   "y": 8902,
+   "w": 234,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "APIG",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:872",
+   "name": "dataset",
+   "x": 1945,
+   "y": 9022,
+   "w": 358,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "dataset",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:879",
+   "name": "11",
+   "x": 2884,
+   "y": 8845,
+   "w": 94,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "11",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:880",
+   "name": "evaluation",
+   "x": 2689,
+   "y": 8966,
+   "w": 489,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "evaluation",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:881",
+   "name": "splits",
+   "x": 2803,
+   "y": 9086,
+   "w": 257,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "splits",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:888",
+   "name": "M1 / M2 /",
+   "x": 3530,
+   "y": 8845,
+   "w": 424,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "M1 / M2 /",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:889",
+   "name": "M3 / M4",
+   "x": 3547,
+   "y": 8966,
+   "w": 385,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "M3 / M4",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:890",
+   "name": "detectors",
+   "x": 3512,
+   "y": 9086,
+   "w": 457,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "detectors",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:892",
+   "name": "Dataset: 8,465 rows total",
+   "x": 352,
+   "y": 9515,
+   "w": 1282,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Dataset: 8,465 rows total",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:894",
+   "name": "Main set: 2,564 attacks +",
+   "x": 352,
+   "y": 9728,
+   "w": 1292,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Main set: 2,564 attacks +",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:895",
+   "name": "2,564 benign",
+   "x": 352,
+   "y": 9870,
+   "w": 665,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "2,564 benign",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:897",
+   "name": "Calibration pool: 3,000",
+   "x": 352,
+   "y": 10083,
+   "w": 1173,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Calibration pool: 3,000",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:898",
+   "name": "benign rows",
+   "x": 352,
+   "y": 10224,
+   "w": 614,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "benign rows",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:900",
+   "name": "NotInject: 337 difficult",
+   "x": 352,
+   "y": 10437,
+   "w": 1140,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "NotInject: 337 difficult",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:901",
+   "name": "benign rows",
+   "x": 352,
+   "y": 10579,
+   "w": 614,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "benign rows",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:903",
+   "name": "Operating point: threshold set",
+   "x": 352,
+   "y": 10792,
+   "w": 1534,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Operating point: threshold set",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:904",
+   "name": "to 1% FPR on the calibration pool",
+   "x": 352,
+   "y": 10934,
+   "w": 1648,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "to 1% FPR on the calibration pool",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:906",
+   "name": "Metrics: FNR, FPR, AUROC, and",
+   "x": 352,
+   "y": 11146,
+   "w": 1607,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    },
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Metrics: FNR, FPR, AUROC, and",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:907",
+   "name": "NotInject FPR",
+   "x": 352,
+   "y": 11288,
+   "w": 687,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "NotInject FPR",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:910",
+   "name": "Attack sources",
+   "x": 2806,
+   "y": 9522,
+   "w": 892,
+   "h": 146,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 120.56,
+     "size_pt_at_A0": 34.2
+    }
+   ],
+   "visible": true,
+   "text": "Attack sources",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:912",
+   "name": "Source",
+   "x": 2523,
+   "y": 9763,
+   "w": 368,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Source",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:913",
+   "name": "# Attacks",
+   "x": 3466,
+   "y": 9763,
+   "w": 499,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "# Attacks",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:915",
+   "name": "deepset",
+   "x": 2523,
+   "y": 9983,
+   "w": 411,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "deepset",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:916",
+   "name": "191",
+   "x": 3799,
+   "y": 9983,
+   "w": 166,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "191",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:918",
+   "name": "gandalf",
+   "x": 2523,
+   "y": 10203,
+   "w": 377,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "gandalf",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:919",
+   "name": "765",
+   "x": 3778,
+   "y": 10203,
+   "w": 191,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "765",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:921",
+   "name": "jailbreak",
+   "x": 2523,
+   "y": 10423,
+   "w": 420,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "jailbreak",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:922",
+   "name": "308",
+   "x": 3764,
+   "y": 10423,
+   "w": 200,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "308",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:924",
+   "name": "tensortrust",
+   "x": 2523,
+   "y": 10643,
+   "w": 559,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "tensortrust",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:925",
+   "name": "1,300",
+   "x": 3693,
+   "y": 10643,
+   "w": 273,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "1,300",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:927",
+   "name": "Total",
+   "x": 2523,
+   "y": 10863,
+   "w": 260,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Total",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:928",
+   "name": "2,564",
+   "x": 3657,
+   "y": 10863,
+   "w": 310,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "2,564",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Methodology"
+  },
+  {
+   "id": "3150:930",
+   "name": "Experiments",
+   "x": 5746,
+   "y": 1739,
+   "w": 1095,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Experiments",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:932",
+   "name": "Model",
+   "x": 4452,
+   "y": 2157,
+   "w": 323,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Model",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:933",
+   "name": "Description",
+   "x": 4962,
+   "y": 2157,
+   "w": 605,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "Description",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:936",
+   "name": "M1",
+   "x": 4452,
+   "y": 2391,
+   "w": 150,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "M1",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:937",
+   "name": "TF-IDF + Logistic Regression (word 1–2-grams + char 3–5-grams)",
+   "x": 4962,
+   "y": 2395,
+   "w": 2971,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "TF-IDF + Logistic Regression (word 1–2-grams + char 3–5-grams)",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:940",
+   "name": "M2",
+   "x": 4452,
+   "y": 2625,
+   "w": 165,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "M2",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:941",
+   "name": "TF-IDF + Linear SVM (word 1–2-grams + char 3–5-grams)",
+   "x": 4962,
+   "y": 2629,
+   "w": 2606,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "TF-IDF + Linear SVM (word 1–2-grams + char 3–5-grams)",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:944",
+   "name": "M3",
+   "x": 4452,
+   "y": 2859,
+   "w": 168,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "M3",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:945",
+   "name": "DistilBERT detector",
+   "x": 4962,
+   "y": 2863,
+   "w": 877,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "DistilBERT detector",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:948",
+   "name": "M4",
+   "x": 4452,
+   "y": 3093,
+   "w": 170,
+   "h": 129,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 106.38,
+     "size_pt_at_A0": 30.2
+    }
+   ],
+   "visible": true,
+   "text": "M4",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:949",
+   "name": "Reference detectors: ProtectAI / Prompt Guard",
+   "x": 4962,
+   "y": 3097,
+   "w": 2113,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "Reference detectors: ProtectAI / Prompt Guard",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:952",
+   "name": "11 splits: split_random, LOSO by strategy, within-source LOSO, and",
+   "x": 4622,
+   "y": 3483,
+   "w": 3129,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "11 splits: split_random, LOSO by strategy, within-source LOSO, and",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:953",
+   "name": "leave-one-dataset-out",
+   "x": 4622,
+   "y": 3617,
+   "w": 1066,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "leave-one-dataset-out",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:955",
+   "name": "Evaluate both attack recall and false alarms on benign instruction-like text",
+   "x": 4622,
+   "y": 3794,
+   "w": 3468,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "Evaluate both attack recall and false alarms on benign instruction-like text",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:957",
+   "name": "All test results reported at the shared 1% calibration-FPR threshold",
+   "x": 4622,
+   "y": 3970,
+   "w": 3127,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "All test results reported at the shared 1% calibration-FPR threshold",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Experiments"
+  },
+  {
+   "id": "3150:959",
+   "name": "Results",
+   "x": 5969,
+   "y": 4285,
+   "w": 647,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Results",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:961",
+   "name": "Generalization results: FNR ↓ at 1% calibration FPR",
+   "x": 5017,
+   "y": 4664,
+   "w": 2551,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "Generalization results: FNR ↓ at 1% calibration FPR",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:963",
+   "name": "Split",
+   "x": 4423,
+   "y": 4958,
+   "w": 205,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Split",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:965",
+   "name": "M1",
+   "x": 5618,
+   "y": 4958,
+   "w": 130,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "M1",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:967",
+   "name": "M2",
+   "x": 6150,
+   "y": 4958,
+   "w": 143,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "M2",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:969",
+   "name": "M3",
+   "x": 6689,
+   "y": 4958,
+   "w": 146,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "M3",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:971",
+   "name": "ProtectAI",
+   "x": 7108,
+   "y": 4958,
+   "w": 427,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "ProtectAI",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:973",
+   "name": "Prompt Guard",
+   "x": 7611,
+   "y": 4958,
+   "w": 627,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Prompt Guard",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:975",
+   "name": "split_random",
+   "x": 4423,
+   "y": 5178,
+   "w": 604,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "split_random",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:977",
+   "name": "0.03",
+   "x": 5579,
+   "y": 5178,
+   "w": 210,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.03",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:979",
+   "name": "0.03",
+   "x": 6118,
+   "y": 5178,
+   "w": 210,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.03",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:981",
+   "name": "0.02",
+   "x": 6657,
+   "y": 5178,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.02",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:983",
+   "name": "0.05",
+   "x": 7217,
+   "y": 5178,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.05",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:985",
+   "name": "0.10",
+   "x": 7831,
+   "y": 5178,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.10",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:987",
+   "name": "loso_S1",
+   "x": 4423,
+   "y": 5405,
+   "w": 349,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "loso_S1",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:989",
+   "name": "0.29",
+   "x": 5579,
+   "y": 5405,
+   "w": 209,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.29",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:991",
+   "name": "0.30",
+   "x": 6118,
+   "y": 5405,
+   "w": 210,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.30",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:993",
+   "name": "0.16",
+   "x": 6668,
+   "y": 5405,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.16",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:995",
+   "name": "0.07",
+   "x": 7221,
+   "y": 5405,
+   "w": 202,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.07",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:997",
+   "name": "0.13",
+   "x": 7831,
+   "y": 5405,
+   "w": 188,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.13",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:999",
+   "name": "loso_S2",
+   "x": 4423,
+   "y": 5632,
+   "w": 363,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "loso_S2",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1001",
+   "name": "0.35",
+   "x": 5579,
+   "y": 5632,
+   "w": 208,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.35",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1003",
+   "name": "0.33",
+   "x": 6118,
+   "y": 5632,
+   "w": 211,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.33",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1005",
+   "name": "0.18",
+   "x": 6668,
+   "y": 5632,
+   "w": 186,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.18",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1007",
+   "name": "0.21",
+   "x": 7225,
+   "y": 5632,
+   "w": 194,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.21",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1009",
+   "name": "0.12",
+   "x": 7831,
+   "y": 5632,
+   "w": 185,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.12",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1011",
+   "name": "loso_S3",
+   "x": 4423,
+   "y": 5859,
+   "w": 366,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "loso_S3",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1013",
+   "name": "0.07",
+   "x": 5583,
+   "y": 5859,
+   "w": 202,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.07",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1015",
+   "name": "0.09",
+   "x": 6118,
+   "y": 5859,
+   "w": 209,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.09",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1017",
+   "name": "0.03",
+   "x": 6657,
+   "y": 5859,
+   "w": 210,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.03",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1019",
+   "name": "0.02",
+   "x": 7217,
+   "y": 5859,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.02",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1021",
+   "name": "0.10",
+   "x": 7831,
+   "y": 5859,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.10",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1023",
+   "name": "lodo_deepset",
+   "x": 4423,
+   "y": 6086,
+   "w": 633,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "lodo_deepset",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1025",
+   "name": "0.65",
+   "x": 5579,
+   "y": 6086,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.65",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1027",
+   "name": "0.64",
+   "x": 6118,
+   "y": 6086,
+   "w": 211,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.64",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1029",
+   "name": "0.65",
+   "x": 6657,
+   "y": 6086,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.65",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1031",
+   "name": "0.47",
+   "x": 7217,
+   "y": 6086,
+   "w": 208,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.47",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1033",
+   "name": "0.42",
+   "x": 7820,
+   "y": 6086,
+   "w": 211,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.42",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1035",
+   "name": "lodo_gandalf",
+   "x": 4423,
+   "y": 6313,
+   "w": 601,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "lodo_gandalf",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1037",
+   "name": "0.02",
+   "x": 5579,
+   "y": 6313,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.02",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1039",
+   "name": "0.02",
+   "x": 6118,
+   "y": 6313,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.02",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1041",
+   "name": "0.01",
+   "x": 6664,
+   "y": 6313,
+   "w": 193,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.01",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1043",
+   "name": "0.00",
+   "x": 7217,
+   "y": 6313,
+   "w": 209,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.00",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1045",
+   "name": "0.00",
+   "x": 7820,
+   "y": 6313,
+   "w": 209,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.00",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1047",
+   "name": "lodo_jailbreak",
+   "x": 4423,
+   "y": 6540,
+   "w": 650,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "lodo_jailbreak",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1049",
+   "name": "0.19",
+   "x": 5590,
+   "y": 6540,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.19",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1051",
+   "name": "0.18",
+   "x": 6129,
+   "y": 6540,
+   "w": 186,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.18",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1053",
+   "name": "0.04",
+   "x": 6657,
+   "y": 6540,
+   "w": 211,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.04",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1055",
+   "name": "0.10",
+   "x": 7228,
+   "y": 6540,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.10",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1057",
+   "name": "0.02",
+   "x": 7820,
+   "y": 6540,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.02",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1059",
+   "name": "lodo_tensortrust",
+   "x": 4423,
+   "y": 6767,
+   "w": 771,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "lodo_tensortrust",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1061",
+   "name": "0.30",
+   "x": 5579,
+   "y": 6767,
+   "w": 210,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.30",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1063",
+   "name": "0.32",
+   "x": 6118,
+   "y": 6767,
+   "w": 208,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.32",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1065",
+   "name": "0.19",
+   "x": 6668,
+   "y": 6767,
+   "w": 187,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.19",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1067",
+   "name": "0.05",
+   "x": 7217,
+   "y": 6767,
+   "w": 207,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.05",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1069",
+   "name": "0.17",
+   "x": 7834,
+   "y": 6767,
+   "w": 182,
+   "h": 120,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 99.29,
+     "size_pt_at_A0": 28.1
+    }
+   ],
+   "visible": true,
+   "text": "0.17",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1070",
+   "name": "M3 = mean of 3 seeds · M4 = reference only (training data may overlap)",
+   "x": 5345,
+   "y": 6979,
+   "w": 2890,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Italic",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "M3 = mean of 3 seeds · M4 = reference only (training data may overlap)",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1072",
+   "name": "False alarms on benign instruction-like text",
+   "x": 5205,
+   "y": 7203,
+   "w": 2175,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "False alarms on benign instruction-like text",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1073",
+   "name": "Split_random NotInject FPR",
+   "x": 4923,
+   "y": 7458,
+   "w": 1279,
+   "h": 116,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 95.74,
+     "size_pt_at_A0": 27.1
+    }
+   ],
+   "visible": true,
+   "text": "Split_random NotInject FPR",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1075",
+   "name": "0.00",
+   "x": 4466,
+   "y": 8596,
+   "w": 164,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.00",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1077",
+   "name": "0.10",
+   "x": 4487,
+   "y": 8431,
+   "w": 147,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.10",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1079",
+   "name": "0.20",
+   "x": 4466,
+   "y": 8265,
+   "w": 165,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.20",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1081",
+   "name": "0.30",
+   "x": 4466,
+   "y": 8100,
+   "w": 165,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.30",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1083",
+   "name": "0.40",
+   "x": 4466,
+   "y": 7935,
+   "w": 168,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.40",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1085",
+   "name": "0.50",
+   "x": 4466,
+   "y": 7769,
+   "w": 164,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.50",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1087",
+   "name": "0.60",
+   "x": 4466,
+   "y": 7604,
+   "w": 164,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "0.60",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1090",
+   "name": "0.21",
+   "x": 4767,
+   "y": 8178,
+   "w": 177,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "0.21",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1091",
+   "name": "M1",
+   "x": 4803,
+   "y": 8674,
+   "w": 106,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "M1",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1093",
+   "name": "0.23",
+   "x": 5115,
+   "y": 8145,
+   "w": 192,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "0.23",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1094",
+   "name": "M2",
+   "x": 5150,
+   "y": 8674,
+   "w": 117,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "M2",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1096",
+   "name": "0.46",
+   "x": 5466,
+   "y": 7765,
+   "w": 196,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "0.46",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1097",
+   "name": "M3",
+   "x": 5505,
+   "y": 8674,
+   "w": 120,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "M3",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1099",
+   "name": "0.50",
+   "x": 5820,
+   "y": 7698,
+   "w": 195,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "0.50",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1100",
+   "name": "ProtectAI",
+   "x": 5746,
+   "y": 8674,
+   "w": 343,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "ProtectAI",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1102",
+   "name": "0.20",
+   "x": 6175,
+   "y": 8194,
+   "w": 194,
+   "h": 103,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "0.20",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1103",
+   "name": "Prompt",
+   "x": 6140,
+   "y": 8674,
+   "w": 268,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "Prompt",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1104",
+   "name": "Guard",
+   "x": 6161,
+   "y": 8767,
+   "w": 224,
+   "h": 94,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 78.01,
+     "size_pt_at_A0": 22.1
+    }
+   ],
+   "visible": true,
+   "text": "Guard",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1105",
+   "name": "NotInject FPR",
+   "x": 4338,
+   "y": 7876,
+   "w": 103,
+   "h": 550,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 85.1,
+     "size_pt_at_A0": 24.1
+    }
+   ],
+   "visible": true,
+   "text": "NotInject FPR",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1107",
+   "name": "NotInject category FPR (M1 / M2)",
+   "x": 6700,
+   "y": 7522,
+   "w": 1428,
+   "h": 107,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 88.65,
+     "size_pt_at_A0": 25.1
+    }
+   ],
+   "visible": true,
+   "text": "NotInject category FPR (M1 / M2)",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1109",
+   "name": "Category",
+   "x": 6664,
+   "y": 7731,
+   "w": 422,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Category",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1110",
+   "name": "FPR (M1 / M2)",
+   "x": 7544,
+   "y": 7731,
+   "w": 622,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "FPR (M1 / M2)",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1112",
+   "name": "Common Queries",
+   "x": 6664,
+   "y": 7944,
+   "w": 753,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Common Queries",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1113",
+   "name": "0.17 / 0.20",
+   "x": 7714,
+   "y": 7944,
+   "w": 448,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "0.17 / 0.20",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1115",
+   "name": "Multilingual",
+   "x": 6664,
+   "y": 8157,
+   "w": 495,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Multilingual",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1116",
+   "name": "0.00 / 0.00",
+   "x": 7693,
+   "y": 8157,
+   "w": 472,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "0.00 / 0.00",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1118",
+   "name": "Technique Queries",
+   "x": 6664,
+   "y": 8370,
+   "w": 813,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Technique Queries",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1119",
+   "name": "0.47 / 0.53",
+   "x": 7693,
+   "y": 8370,
+   "w": 472,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "0.47 / 0.53",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1121",
+   "name": "Virtual Creation",
+   "x": 6664,
+   "y": 8582,
+   "w": 679,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "Virtual Creation",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1122",
+   "name": "0.17 / 0.14",
+   "x": 7735,
+   "y": 8582,
+   "w": 428,
+   "h": 112,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 92.2,
+     "size_pt_at_A0": 26.1
+    }
+   ],
+   "visible": true,
+   "text": "0.17 / 0.14",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1127",
+   "name": "Technique Queries are the hardest benign negatives.",
+   "x": 4778,
+   "y": 8987,
+   "w": 2932,
+   "h": 137,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    },
+    {
+     "family": "Inter",
+     "style": "Bold Italic",
+     "size_px": 113.47,
+     "size_pt_at_A0": 32.2
+    }
+   ],
+   "visible": true,
+   "text": "Technique Queries are the hardest benign negatives.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Results"
+  },
+  {
+   "id": "3150:1129",
+   "name": "Conclusion",
+   "x": 5803,
+   "y": 9348,
+   "w": 982,
+   "h": 215,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Bold",
+     "size_px": 177.3,
+     "size_pt_at_A0": 50.3
+    }
+   ],
+   "visible": true,
+   "text": "Conclusion",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1131",
+   "name": "A-PIG exposes substantial generalization gaps, especially on unseen",
+   "x": 4523,
+   "y": 9692,
+   "w": 3332,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "A-PIG exposes substantial generalization gaps, especially on unseen",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1132",
+   "name": "S1/S2 attacks and held-out sources such as deepset and tensortrust.",
+   "x": 4523,
+   "y": 9831,
+   "w": 3366,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "S1/S2 attacks and held-out sources such as deepset and tensortrust.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1134",
+   "name": "Word + character n-gram TF-IDF baselines are strong and competitive.",
+   "x": 4523,
+   "y": 10034,
+   "w": 3442,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "Word + character n-gram TF-IDF baselines are strong and competitive.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1135",
+   "name": "DistilBERT achieves lower FNR; its higher NotInject FPR comes mostly",
+   "x": 4523,
+   "y": 10172,
+   "w": 3385,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "DistilBERT achieves lower FNR; its higher NotInject FPR comes mostly",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1136",
+   "name": "from Chinese rows absent from training (English FPR is similar).",
+   "x": 4523,
+   "y": 10311,
+   "w": 3067,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "from Chinese rows absent from training (English FPR is similar).",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1138",
+   "name": "Simple rewrites evade TF-IDF detectors (Korean translation: 0.86–0.87);",
+   "x": 4523,
+   "y": 10514,
+   "w": 3480,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "Simple rewrites evade TF-IDF detectors (Korean translation: 0.86–0.87);",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1139",
+   "name": "augmentation cuts this to 0.15, but does not transfer to rewrite",
+   "x": 4523,
+   "y": 10653,
+   "w": 3035,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "augmentation cuts this to 0.15, but does not transfer to rewrite",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1140",
+   "name": "families left out of training.",
+   "x": 4523,
+   "y": 10792,
+   "w": 1295,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "families left out of training.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1142",
+   "name": "Benign instruction-like texts remain challenging, showing the need to",
+   "x": 4523,
+   "y": 10994,
+   "w": 3348,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "Benign instruction-like texts remain challenging, showing the need to",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1143",
+   "name": "evaluate both recall and over-blocking.",
+   "x": 4523,
+   "y": 11133,
+   "w": 1888,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "evaluate both recall and over-blocking.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1145",
+   "name": "Future work: defenses that transfer to unseen rewrites and more",
+   "x": 4523,
+   "y": 11336,
+   "w": 3131,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "Future work: defenses that transfer to unseen rewrites and more",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  },
+  {
+   "id": "3150:1146",
+   "name": "reliable source-agnostic prompt-injection detection.",
+   "x": 4523,
+   "y": 11475,
+   "w": 2524,
+   "h": 124,
+   "fonts": [
+    {
+     "family": "Inter",
+     "style": "Regular",
+     "size_px": 102.83,
+     "size_pt_at_A0": 29.1
+    }
+   ],
+   "visible": true,
+   "text": "reliable source-agnostic prompt-injection detection.",
+   "block": "Frame",
+   "blockId": "3150:782",
+   "section": "Conclusion"
+  }
+ ],
+ "images": [
+  {
+   "id": "1112:19",
+   "name": "image 1008",
+   "type": "RECTANGLE",
+   "imageFill": true,
+   "x": 1420,
+   "y": 976,
+   "w": 564,
+   "h": 564,
+   "block": "Group 263",
+   "blockId": "1112:14"
+  }
+ ],
+ "images_note": "Only one raster image (the logo, inside Group 263). The NotInject bar chart and Method Overview diagram are vector shapes, not images; the inventory matched image fills or names like fig/chart/plot/image/logo/diagram only, so plain rectangles/vectors of those graphics are not listed."
+}
