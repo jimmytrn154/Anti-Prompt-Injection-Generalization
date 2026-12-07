@@ -269,7 +269,7 @@ These are the approved floors (change 1): body and bullets ≥ 28 pt (98.8 px), 
 - Screenshots: none planned. If you want a visual check after B4, that is one more call.
 
 ## Executed (changes since B1)
-Figma calls used so far: **10** (create_session, 2 reads (one failed: return too large), B1, B2, B3, B3 repair, B4, fix call 1, fix call 2). Parked layers are in the hidden page-level frame `_parked (poster v2)` (x/y = their former frame coordinates), never deleted.
+Figma calls used so far: **11** (create_session, 2 reads (one failed: return too large), B1, B2, B3, B3 repair, B4, fix call 1, fix call 2, clone fix). Parked layers are in the hidden page-level frame `_parked (poster v2)` (x/y = their former frame coordinates), never deleted.
 
 ### B2
 - Parked Experiments `3150:931`–`957` (27 nodes). New `Setup text` `3189:3` (Detectors and Splits paragraphs, x 4,452, w 3,700).
@@ -303,9 +303,14 @@ Figma calls used so far: **10** (create_session, 2 reads (one failed: return too
    - New RQ2 line `3198:6`/`3198:7` with dot `3198:8`: "No detector can read encoded text (Base64 AUROC ≈ 0.5); each / defense fixes only the rewrites it targets."
    - The right column ends at y 11,653 (card ends at 11,717).
 
-### Open issue after the fix round (needs one more call)
-`clone()` puts the copy on the page, not in the original's parent, so `3198:2`, `3198:3`, `3198:5`, `3198:6`, `3198:7` and `3198:8` are page-level layers drawn over the poster frame instead of inside `3150:782`. They won't be included in an export of frame `1112:3`, and they missed the last restack:
-- `3198:6`/`3198:7` (new RQ2 line) sit 263 px too low (y 11,312 / 11,451) and overlap `3150:1145`. They belong at y 11,049 / 11,188.
-- `3198:5` (DistilBERT dot) is at y 11,004 and belongs at 10,741.
-- Limitation dot `3150:1144` was left at y 12,187, below the card; it belongs at 11,424.
-- Fix: move these 6 layers into `3150:782` keeping their absolute positions, then set the y values above. `3198:2`/`3198:3` are already in the right place.
+### Clone fix (call 11)
+`clone()` had put the copies on the page (`1112:2`), not in the original's parent. So `3198:2`, `3198:3`, `3198:5`, `3198:6`, `3198:7` and `3198:8` were drawn over the poster without being part of frame `1112:3`, and the last restack didn't move them.
+- All six were moved into `3150:782` without changing their position on the page.
+- New y values: `3198:6`/`3198:7` (RQ2 line) at 11,049 / 11,188. `3150:1145`/`1146` (limitation) at 11,391 / 11,530. Dots `3198:5` at 10,740, `3198:8` at 11,082, `3150:1144` at 11,424, each 33 px below the top of its line (the same as `3150:1130`). `3198:2`/`3198:3` (Methodology item) were already in place: 10,756–11,608 and 10,798.
+- **Check:**
+  - **Page layers:** the page has 2 top-level layers, the poster frame and `_parked (poster v2)`. The parked frame sits at x + 9,000, outside the poster. No other page layer intersects the poster's bounds, so everything within them is inside `1112:3`.
+  - **Text in `1112:3` (214 visible nodes):** none overlap, and none is below 24 pt.
+  - **Bullet dots:** none overlaps text.
+  - **Column bottoms:** left ends at 11,608 and right at 11,654; both cards end at 11,717.
+  - **Outside the cards:** only `3150:784` and `3150:785`, the two card-outline vectors of the original template. They are 10,156 px tall (to y 11,774), and the right one starts at x 4,253. They were there before these edits and were not changed.
+- Figma calls used in total: **11**.
