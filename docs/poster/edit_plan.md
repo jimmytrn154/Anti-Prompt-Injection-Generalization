@@ -267,3 +267,45 @@ These are the approved floors (change 1): body and bullets ≥ 28 pt (98.8 px), 
   - At A0, F4 needs ~3,760 × 1,920 px. That fits RQ2's slot only if the table is dropped and the bullets go down to 3 lines.
 - The optional `3150:1135` DistilBERT/deepset nuance (§9).
 - Screenshots: none planned. If you want a visual check after B4, that is one more call.
+
+## Executed (changes since B1)
+Figma calls used so far: **10** (create_session, 2 reads (one failed: return too large), B1, B2, B3, B3 repair, B4, fix call 1, fix call 2). Parked layers are in the hidden page-level frame `_parked (poster v2)` (x/y = their former frame coordinates), never deleted.
+
+### B2
+- Parked Experiments `3150:931`–`957` (27 nodes). New `Setup text` `3189:3` (Detectors and Splits paragraphs, x 4,452, w 3,700).
+- RQ1 moved up under it. `3150:961` → "RQ1 · Generalization: test FNR ↓" (141 px Bold; "(1% calib. FPR)" dropped to fit). `3150:1070` footnote → M3 seed ranges + wsloso_S2 note (Italic 99.3 px).
+
+### B3 and B3 repair
+- B3 assumed the layers were direct children of `3150:782`. They sit in groups, so RQ1, the chart and the Conclusion did not move, and RQ2 rows `3190:33`–`51` were parked by mistake. The repair call restored them and used a group-aware search.
+- RQ2: sub-title `3190:2`, AUROC table `3190:3`–`50` (header Rewrite, M1, M2, M3 (range), ProtectAI, Prompt Guard; 7 rows), note `3190:51`, bullets `3190:52`.
+- RQ3: sub-title `3150:1072` "RQ3 · False alarms on NotInject ↓", language table `3190:53`–`76` (All / English / Chinese), note `3190:77`, Technique Queries bullet `3150:1127`.
+- 72 cell backgrounds `3191:2`–`73` cloned from RQ1 cells, coloured on the RQ1 scale (RQ2: (1 − AUROC)/0.5 × max FNR; RQ3: FPR × max FNR).
+- Parked: NotInject chart and category table (`3150:1073`–`1126` range) and their decor; Conclusion `3150:1142`/`1143` (planned), plus `3150:1134` and `3150:1138`–`1140` with markers `1133`/`1137` (needed to fit).
+- Setup text lost its operating-point paragraph and the RQ1 footnote its M4 sentence, to fit.
+
+### B4
+- `3150:848` and `3150:910` raised to 141.2 px; content below shifted (+42 / +25 px). Check: nothing below 24 pt, no overlaps, no overflow.
+
+### Fix round (2 calls)
+1. **Numbers check (reports):** M3 split_random AUROC ranges (`reports/attacks/m3_seed_spread.md`, 4 runs) match the RQ2 table except T4 Vietnamese: runs give 0.627–0.665, so `3190:48` changed 0.63–0.67 → **0.63–0.66** (cell colour left as is; the midpoint moves by 0.005). Homoglyph 0.83–0.90, Base64 0.45–0.47, ROT13 0.51–0.53, Korean 0.68–0.74, zero-width 1.00, paraphrase 0.99 are correct.
+2. **Problem Definition** info box (`3150:838`): `3150:842`–`844` → "RQ1 · Generalization to unseen attack strategies and sources", "RQ2 · Evasion by surface rewrites, and defenses against it", "RQ3 · Over-flagging of benign instruction-like text" (prefix bold, same size).
+3. **Methodology bullets:**
+   - Dataset and Main set merged: `3150:892` "Dataset: 8,465 rows; main set" + `3150:895` "2,564 attacks + 2,564 benign"; parked `3150:894` and its marker `3150:893`.
+   - One line each: `3150:897` "Calibration pool: 3,000 benign rows", `3150:900` "NotInject: 337 difficult benign rows", `3150:903` "Threshold: 1% calibration FPR", `3150:906` "Metrics: FNR, FPR, AUROC" ("NotInject FPR" dropped: it is the FPR on NotInject); parked `3150:898`, `901`, `904`, `907`.
+   - New item `3198:2` (marker `3198:3`), 106 px with bold leads, 6 lines at the bullet pitch, x 352–2,239 (left of the attack-sources table, which runs to y 11,578): "Rewrites: T1 homoglyph, zero-width; T2 Base64, ROT13; T3 paraphrase (Qwen2.5-7B); T4 NLLB translation (Korean, Vietnamese). / Defenses: augmentation, Unicode normalization." Ends at y 11,608.
+   - All label words bold, the rest regular (before: whole first line bold).
+4. **RQ2:**
+   - Grey pill `3198:4` cloned from the RQ1 pill `3150:960`, same x and size (3,886 × 213), centred on `3190:2`.
+   - Failure-mode bullet in `3190:52`: "attacks slip through (Prompt Guard misses 97–100% of Base64 attacks) or benign rewrites get flagged (M3 on Korean benign: FPR 1.00)". 97% is the decode-and-follow wrapper, 100% the neutral wrapper the table uses (`reports/attacks/evasion_report.md`), so both are given.
+5. **RQ2 and RQ3 tables on RQ1's grid:** each cell background now has exactly RQ1's column x and width (4,352 / 1,064 · 5,416 / 539 · 5,955 / 539 · 6,494 / 539 · 7,033 / 582 · 7,615 / 624). Like RQ1, there are no gaps between cells. The label column is left-aligned 71 px in; values are centred. Row height is 128 px (RQ1: 227) to fit the column. The "Prompt Guard" headers `3190:8`/`3190:58` were 3 px wider than their cell, so they're now 85.9 px (24.3 pt); RQ1's own header `3150:973` has the same overhang and was left as is.
+6. **Conclusion:**
+   - `3150:1135`/`1136` → "DistilBERT has lower FNR than TF-IDF on unseen strategies / (LOSO S1/S2); its higher NotInject FPR comes mostly from Chinese rows." (M3 0.16/0.18 vs TF-IDF 0.29–0.35); teal dot `3198:5`.
+   - New RQ2 line `3198:6`/`3198:7` with dot `3198:8`: "No detector can read encoded text (Base64 AUROC ≈ 0.5); each / defense fixes only the rewrites it targets."
+   - The right column ends at y 11,653 (card ends at 11,717).
+
+### Open issue after the fix round (needs one more call)
+`clone()` puts the copy on the page, not in the original's parent, so `3198:2`, `3198:3`, `3198:5`, `3198:6`, `3198:7` and `3198:8` are page-level layers drawn over the poster frame instead of inside `3150:782`. They won't be included in an export of frame `1112:3`, and they missed the last restack:
+- `3198:6`/`3198:7` (new RQ2 line) sit 263 px too low (y 11,312 / 11,451) and overlap `3150:1145`. They belong at y 11,049 / 11,188.
+- `3198:5` (DistilBERT dot) is at y 11,004 and belongs at 10,741.
+- Limitation dot `3150:1144` was left at y 12,187, below the card; it belongs at 11,424.
+- Fix: move these 6 layers into `3150:782` keeping their absolute positions, then set the y values above. `3198:2`/`3198:3` are already in the right place.
