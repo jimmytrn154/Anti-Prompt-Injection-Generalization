@@ -1,0 +1,725 @@
+{
+ "name": "F_Method",
+ "w_mm": 370.0,
+ "h_mm": 137.12666666666667,
+ "margin_mm": 1.0,
+ "texts": [
+  {
+   "text": "Data",
+   "size": 28.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    2.2,
+    1.26,
+    24.6,
+    13.21
+   ]
+  },
+  {
+   "text": "Splits",
+   "size": 28.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    135.78,
+    1.26,
+    163.14,
+    13.21
+   ]
+  },
+  {
+   "text": "random ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    25.39,
+    168.8,
+    35.64
+   ]
+  },
+  {
+   "text": "×1",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    168.8,
+    25.39,
+    178.2,
+    35.64
+   ]
+  },
+  {
+   "text": "LOSO ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    34.88,
+    160.69,
+    45.12
+   ]
+  },
+  {
+   "text": "×3",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    160.69,
+    34.88,
+    172.12,
+    45.12
+   ]
+  },
+  {
+   "text": "ws-LOSO ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    44.36,
+    175.93,
+    54.6
+   ]
+  },
+  {
+   "text": "×3",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    175.93,
+    44.36,
+    187.36,
+    54.6
+   ]
+  },
+  {
+   "text": "unseen strategy",
+   "size": 24.0,
+   "color": "#17767a",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    53.84,
+    200.47,
+    64.09
+   ]
+  },
+  {
+   "text": "LODO ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    63.33,
+    161.45,
+    73.57
+   ]
+  },
+  {
+   "text": "×4",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    161.45,
+    63.33,
+    173.14,
+    73.57
+   ]
+  },
+  {
+   "text": "unseen source",
+   "size": 24.0,
+   "color": "#17767a",
+   "weight": "normal",
+   "bbox_mm": [
+    135.78,
+    72.81,
+    195.08,
+    83.05
+   ]
+  },
+  {
+   "text": "Models",
+   "size": 28.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    1.26,
+    247.39,
+    13.21
+   ]
+  },
+  {
+   "text": "M1 ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    25.39,
+    225.04,
+    35.64
+   ]
+  },
+  {
+   "text": "TF-IDF+LR",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    225.04,
+    25.39,
+    268.72,
+    35.64
+   ]
+  },
+  {
+   "text": "M2 ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    34.88,
+    226.81,
+    45.12
+   ]
+  },
+  {
+   "text": "TF-IDF+SVM",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    226.81,
+    34.88,
+    279.14,
+    45.12
+   ]
+  },
+  {
+   "text": "M3 ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    44.36,
+    227.07,
+    54.6
+   ]
+  },
+  {
+   "text": "DistilBERT",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    227.07,
+    44.36,
+    268.22,
+    54.6
+   ]
+  },
+  {
+   "text": "PAI ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    53.84,
+    227.13,
+    64.09
+   ]
+  },
+  {
+   "text": "ProtectAI",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    227.13,
+    53.84,
+    263.99,
+    64.09
+   ]
+  },
+  {
+   "text": "PG ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    211.57,
+    63.33,
+    225.54,
+    73.57
+   ]
+  },
+  {
+   "text": "Prompt Guard",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    225.54,
+    63.33,
+    281.15,
+    73.57
+   ]
+  },
+  {
+   "text": "Threshold",
+   "size": 28.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    293.35,
+    1.26,
+    342.64,
+    13.21
+   ]
+  },
+  {
+   "text": "1% FPR",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    293.35,
+    25.39,
+    323.83,
+    35.64
+   ]
+  },
+  {
+   "text": "on 3,000 benign",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    293.35,
+    34.88,
+    358.73,
+    45.12
+   ]
+  },
+  {
+   "text": "calibration rows",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    293.35,
+    44.36,
+    357.15,
+    54.6
+   ]
+  },
+  {
+   "text": "never re-tuned",
+   "size": 24.0,
+   "color": "#17767a",
+   "weight": "normal",
+   "bbox_mm": [
+    293.35,
+    53.84,
+    352.82,
+    64.09
+   ]
+  },
+  {
+   "text": "deepset ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    25.79,
+    89.44,
+    36.03
+   ]
+  },
+  {
+   "text": "191",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    89.44,
+    25.79,
+    102.14,
+    36.03
+   ]
+  },
+  {
+   "text": "gandalf ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    35.27,
+    87.41,
+    45.51
+   ]
+  },
+  {
+   "text": "765",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    87.41,
+    35.27,
+    103.02,
+    45.51
+   ]
+  },
+  {
+   "text": "jailbreak ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    44.75,
+    90.91,
+    55.0
+   ]
+  },
+  {
+   "text": "308",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    90.91,
+    44.75,
+    107.67,
+    55.0
+   ]
+  },
+  {
+   "text": "tensortrust ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    54.24,
+    101.68,
+    64.48
+   ]
+  },
+  {
+   "text": "1,300",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    101.8,
+    54.24,
+    124.72,
+    64.48
+   ]
+  },
+  {
+   "text": "benign ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    63.72,
+    84.61,
+    73.96
+   ]
+  },
+  {
+   "text": "2,564",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    84.61,
+    63.72,
+    109.45,
+    73.96
+   ]
+  },
+  {
+   "text": "calibration ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    73.2,
+    99.43,
+    83.44
+   ]
+  },
+  {
+   "text": "3,000",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    99.43,
+    73.2,
+    124.15,
+    83.44
+   ]
+  },
+  {
+   "text": "NotInject ",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    55.15,
+    82.68,
+    93.5,
+    92.93
+   ]
+  },
+  {
+   "text": "337",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    93.5,
+    82.68,
+    109.51,
+    92.93
+   ]
+  },
+  {
+   "text": "2,564",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    9.11,
+    27.03,
+    33.95,
+    37.28
+   ]
+  },
+  {
+   "text": "attacks",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    4.7,
+    36.51,
+    33.95,
+    46.76
+   ]
+  },
+  {
+   "text": "5,128",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    12.3,
+    46.14,
+    33.95,
+    56.39
+   ]
+  },
+  {
+   "text": "main",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    14.65,
+    55.63,
+    33.95,
+    65.87
+   ]
+  },
+  {
+   "text": "RQ1 · ",
+   "size": 24.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    30.2,
+    104.92,
+    52.81,
+    115.17
+   ]
+  },
+  {
+   "text": "Generalization",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    52.81,
+    104.92,
+    112.89,
+    115.17
+   ]
+  },
+  {
+   "text": "FNR on 11 splits",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    30.2,
+    114.41,
+    92.09,
+    124.65
+   ]
+  },
+  {
+   "text": "RQ2 · ",
+   "size": 24.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    155.53,
+    104.92,
+    179.92,
+    115.17
+   ]
+  },
+  {
+   "text": "Evasion",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    179.92,
+    104.92,
+    212.35,
+    115.17
+   ]
+  },
+  {
+   "text": "AUROC & evasion on",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    155.53,
+    114.41,
+    238.73,
+    124.65
+   ]
+  },
+  {
+   "text": "7,245 rewrites",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    155.53,
+    123.89,
+    211.96,
+    134.13
+   ]
+  },
+  {
+   "text": "RQ3 · ",
+   "size": 24.0,
+   "color": "#001a57",
+   "weight": "bold",
+   "bbox_mm": [
+    280.87,
+    104.92,
+    305.5,
+    115.17
+   ]
+  },
+  {
+   "text": "Over-flagging",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "bold",
+   "bbox_mm": [
+    305.5,
+    104.92,
+    363.46,
+    115.17
+   ]
+  },
+  {
+   "text": "FPR on 337 NotInject",
+   "size": 24.0,
+   "color": "#191919",
+   "weight": "normal",
+   "bbox_mm": [
+    280.87,
+    114.41,
+    365.19,
+    124.65
+   ]
+  }
+ ],
+ "chips": [],
+ "images_mm": [
+  [
+   108.87,
+   2.2,
+   118.89,
+   24.2
+  ],
+  [
+   178.67,
+   5.13,
+   200.67,
+   21.27
+  ],
+  [
+   250.55,
+   9.0,
+   282.45,
+   17.4
+  ],
+  [
+   345.8,
+   4.6,
+   367.8,
+   21.8
+  ],
+  [
+   2.2,
+   108.29,
+   26.2,
+   131.62
+  ],
+  [
+   127.53,
+   108.52,
+   151.53,
+   131.39
+  ],
+  [
+   252.87,
+   111.52,
+   276.87,
+   128.39
+  ]
+ ]
+}
