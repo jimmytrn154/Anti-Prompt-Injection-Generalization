@@ -22,7 +22,7 @@ slot width in px below (equivalently, scale by 3.528). The PNGs are 300 dpi at p
   benign FPR 1.00 on Korean rewrites (split_random).
 - **V2, method schematic.** Counts are from `apig_v1.parquet`: 5,128 main rows (2,564 attacks + 2,564 benign),
   3,000 calibration benign rows, 337 NotInject rows. Splits: 1 random, 3 LOSO (unseen strategy), 3 within-source LOSO,
-  4 LODO (unseen source). 3,589 = split_random train rows. 9,997 = rewrites of the 769 split_random test rows. M4 =
+  4 LODO (unseen source). 3,589 = split_random train rows. 7,245 = valid rewrites of the 769 split_random test rows over the 11 evaluated rewrite types (3,588 attack + 3,657 benign; `evasion_baseline.csv`; was 9,997, which counted every generated rewrite incl. invalid ones and the train-only T2 templates). M4 =
   ProtectAI and Prompt Guard, used as released.
 - **V3, defense (evasion only).** Evasion rate on split_random test rewrites (T2 = neutral wrapper) for the baseline,
   the augmented model and the augmented model with input normalization.

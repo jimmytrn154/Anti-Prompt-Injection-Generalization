@@ -178,7 +178,9 @@ def v2_schematic() -> None:
     n = d["subset"].value_counts()
     sr = d[d["subset"] == "main"]["split_random"].value_counts()
     tr = pd.read_parquet(REPO_ROOT / "data" / "processed" / "transforms_v1.parquet")
-    n_rw = int(tr["id"].isin(set(d[d["split_random"] == "test"]["id"])).sum())
+    ev = pd.read_csv(ROOT / "evasion" / "evasion_baseline.csv")      # valid rewrites actually evaluated
+    ev = ev[(ev["model"] == "m1") & (ev["transform"] != "none")]
+    n_rw = int(ev["n_attack_valid"].sum() + ev["n_benign_valid"].sum())
     main, cal, ni = int(n["main"]), int(n["calibration"]), int(n["notinject"])
     W, H = 370.0, 105.0
     fig, ax = canvas(W, H)
