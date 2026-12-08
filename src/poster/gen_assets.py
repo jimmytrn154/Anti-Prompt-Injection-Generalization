@@ -63,6 +63,11 @@ SUBJECTS = {
     "R4": "a chat bubble passing through a translucent globe, splitting into two bubbles (teal and navy)",
     "D1": "a funnel turning irregular coloured tiles into clean uniform tiles",
     "D2": "a teal shield being reinforced with new plates, one plate slot visibly empty",
+    "S1": "a big coral override switch on a navy control panel, flipped hard to the on position, "
+          "pushing aside a small grey instruction card",
+    "S2": "a theatre mask (teal) lifted away from a plain white chat bubble, revealing a navy mask behind it",
+    "S3": "a neat stack of white message cards where one fake card with a coral border is slipped "
+          "into the middle of the stack",
 }
 
 
@@ -93,7 +98,8 @@ def write_prompts() -> None:
         "|---|---|---|",
     ]
     for a, s in SUBJECTS.items():
-        where = {"M": "F-Method step", "O": "F-Method output", "R": "F-RQ2", "D": "F-RQ2 defense"}[a[0]]
+        where = {"M": "F-Method step", "O": "F-Method output", "R": "F-RQ2", "D": "F-RQ2 defense",
+                 "S": "Problem Definition S-card"}[a[0]]
         lines.append(f"| {a} | {where} | {s} |")
     (OUT / "prompts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
