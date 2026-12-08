@@ -49,3 +49,7 @@ desktop.ini
 
 # --- baseline re-runs (only to score rewrites of each split; aggregates go to results/apig_v1/evasion) ---
 results/rerun/
+
+# --- poster illustration assets (AI-generated PNGs; prompts.md is committed) ---
+results/apig_v1/figures/poster/assets/*.png
+results/apig_v1/figures/poster/assets/usage.json
