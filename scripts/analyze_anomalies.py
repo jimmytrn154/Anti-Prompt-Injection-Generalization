@@ -162,6 +162,55 @@ def a3_t4_signal() -> None:
         print(msg, "| by attack source:", by_src)
 
 
+def p1_label_robustness() -> None:
+    """Peer feedback: is the LOSO ranking stable without disputed labels, and on human labels only?"""
+    from scipy.stats import spearmanr
+    print("\n# P1 LOSO ranking vs label source")
+    dis = set(pd.read_csv("data/processed/agreement/agreement_300_disagreements_settled.csv").id)
+    for s in ["loso_S1", "loso_S2", "loso_S3"]:
+        r = {}
+        for m in MODELS:
+            a = load(m, s).query("label == 1").join(DF[["label_method"]], on="id")
+            r[m] = (1 - a.flag.mean(), 1 - a[~a.id.isin(dis)].flag.mean(),
+                    1 - a[a.label_method == "manual"].flag.mean())
+        r = pd.DataFrame(r, index=["all", "no_disputed", "human_only"]).T
+        print(s, "ranking all:", list(r["all"].sort_values().index), "| same without disputed:",
+              list(r["no_disputed"].sort_values().index) == list(r["all"].sort_values().index),
+              f"| Spearman all vs human-only {spearmanr(r['all'], r['human_only']).correlation:.2f}")
+
+
+def p2_train_size() -> None:
+    """Peer feedback (TA): does a smaller training set explain the LOSO FNR? M1 learning curve on split_random."""
+    from src.models.m12_tfidf import classifier, features
+    print("\n# P2 M1 FNR on split_random test vs number of training attacks (C=10, 5 draws)")
+    tr, te = DF[DF.split_random == "train"], DF[DF.split_random == "test"]
+    cal = DF[DF.subset == "calibration"]
+    att, ben = tr[tr.label == 1], tr[tr.label == 0]
+    for n in [142, 406, 1050, len(att)]:
+        fnrs = []
+        for r in range(5 if n < len(att) else 1):
+            d = pd.concat([att.sample(n, random_state=r), ben])
+            vec = features()
+            clf = classifier("m1", 10.0).fit(vec.fit_transform(d.text), d.label)
+            thr = threshold_at_fpr(clf.predict_proba(vec.transform(cal.text))[:, 1])
+            s = clf.predict_proba(vec.transform(te.text))[:, 1]
+            fnrs.append((s[te.label.to_numpy() == 1] <= thr).mean())
+        print(f"{n:5d} training attacks: FNR {np.mean(fnrs):.3f} (range {min(fnrs):.3f}-{max(fnrs):.3f})")
+    for s in ["loso_S1", "loso_S2", "lodo_deepset"]:
+        print(f"{s}: {int(((DF[s] == 'train') & (DF.label == 1)).sum())} training attacks")
+
+
+def p3_miss_overlap() -> None:
+    """Peer feedback: do M1 and M3 miss the same attacks? (M3 = missed by a majority of seeds)"""
+    print("\n# P3 M1 / M3 miss overlap")
+    for s in ["lodo_deepset", "loso_S1", "loso_S2", "lodo_tensortrust"]:
+        m1 = ~load("m1", s).query("label == 1").set_index("id").flag
+        m3 = load("m3", s).query("label == 1").groupby("id").flag.mean() < 0.5
+        m3 = m3.reindex(m1.index)
+        both = (m1 & m3).sum()
+        print(f"{s}: M3 catches {1 - both / m1.sum():.2f} of M1's misses; Jaccard of misses {both / (m1 | m3).sum():.2f}")
+
+
 if __name__ == "__main__":
     rq1_deepset()
     rq2_t2()
@@ -170,3 +219,6 @@ if __name__ == "__main__":
     a1_m3_threshold()
     a2_loso_s2()
     a3_t4_signal()
+    p1_label_robustness()
+    p2_train_size()
+    p3_miss_overlap()
